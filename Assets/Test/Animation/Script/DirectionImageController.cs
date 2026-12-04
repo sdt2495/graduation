@@ -10,10 +10,10 @@ using UnityEngine.UI;
 /// </summary>
 public enum ArrowDirection
 {
-    Up = 0,
-    Down = 1,
-    Left = 2,
-    Right = 3
+	Up = 0,
+	Down = 1,
+	Left = 2,
+	Right = 3
 }
 
 /// <summary>
@@ -21,11 +21,23 @@ public enum ArrowDirection
 /// </summary>
 public enum BeatPhase
 {
-    Idle,
-    Beat1,
-    Beat2,
-    Beat3,
-    Attack
+	Idle,
+	Beat1,
+	Beat2,
+	Beat3,
+	Beat4,   // フェイント用
+	Attack
+}
+
+/// <summary>
+/// 敵の攻撃パターン。Inspectorのドロップダウンで切り替える。
+/// </summary>
+public enum AttackPattern
+{
+	[InspectorName("通常・3拍")] Normal,
+	[InspectorName("広範囲・3拍")] Wide,
+	[InspectorName("フェイント・4拍")] Feint,
+	[InspectorName("連続攻撃・3拍＋高速3拍")] Combo
 }
 
 /// <summary>
@@ -41,1416 +53,1624 @@ public enum BeatPhase
 /// ・選択時に拡大演出
 /// ・着弾時に拡大して小さくなる演出
 /// ・被弾時はPlayer本体だけを赤く点滅
+/// ・攻撃パターン（通常 / 広範囲 / フェイント / 連続攻撃）をInspectorで切り替え可能
 /// </summary>
 public class DirectionImageController : MonoBehaviour
 {
-    [Header("Player設定")]
-    [SerializeField] private string playerTag = "Player";
+	[Header("Player設定")]
+	[SerializeField] private string playerTag = "Player";
 
-    [Header("Canvas設定")]
-    [SerializeField] private Canvas targetCanvas;
+	[Header("Canvas設定")]
+	[SerializeField] private Canvas targetCanvas;
 
-    [Header("4方向の画像")]
-    [SerializeField] private RectTransform upImage;
-    [SerializeField] private RectTransform downImage;
-    [SerializeField] private RectTransform leftImage;
-    [SerializeField] private RectTransform rightImage;
+	[Header("4方向の画像")]
+	[SerializeField] private RectTransform upImage;
+	[SerializeField] private RectTransform downImage;
+	[SerializeField] private RectTransform leftImage;
+	[SerializeField] private RectTransform rightImage;
 
-    [Header("Playerからの初期距離")]
-    [SerializeField] private float initialOffset = 100f;
+	[Header("Playerからの初期距離")]
+	[SerializeField] private float initialOffset = 100f;
 
-    [Header("画像の広がり設定")]
-    [SerializeField] private float spreadDistance = 50f;
-    [SerializeField] private float moveDuration = 0.4f;
+	[Header("画像の広がり設定")]
+	[SerializeField] private float spreadDistance = 50f;
+	[SerializeField] private float moveDuration = 0.4f;
 
-    [Header("シェーダー表示")]
-    [Tooltip("UI/DirectionGlitchシェーダーのマテリアル。設定すると赤グリッチ/水色枠線をシェーダーで描く。空なら従来方式")]
-    [SerializeField] private Material directionMaterial;
+	[Header("シェーダー表示")]
+	[Tooltip("UI/DirectionGlitchシェーダーのマテリアル。設定すると赤グリッチ/水色枠線をシェーダーで描く。空なら従来方式")]
+	[SerializeField] private Material directionMaterial;
 
-    [Header("選択時の明るさ")]
-    [Tooltip("元画像の色を白に近づける割合。0で変化なし")]
-    [Range(0f, 1f)]
-    [SerializeField] private float selectedBrighten = 0.2f;
+	[Header("選択時の明るさ")]
+	[Tooltip("元画像の色を白に近づける割合。0で変化なし")]
+	[Range(0f, 1f)]
+	[SerializeField] private float selectedBrighten = 0.2f;
 
-    [Header("危険表示（赤系グリッチ）※従来方式用")]
-    [SerializeField] private Sprite glitchSprite;
+	[Header("危険表示（赤系グリッチ）※従来方式用")]
+	[SerializeField] private Sprite glitchSprite;
 
-    [SerializeField]
-    private Color[] dangerColors =
-    {
-        new Color(0.95f, 0.10f, 0.30f, 1f),
-        new Color(1.00f, 0.20f, 0.55f, 1f),
-        new Color(0.75f, 0.05f, 0.20f, 1f),
-        new Color(1.00f, 0.45f, 0.60f, 1f)
-    };
+	[SerializeField]
+	private Color[] dangerColors =
+	{
+		new Color(0.95f, 0.10f, 0.30f, 1f),
+		new Color(1.00f, 0.20f, 0.55f, 1f),
+		new Color(0.75f, 0.05f, 0.20f, 1f),
+		new Color(1.00f, 0.45f, 0.60f, 1f)
+	};
 
-    [SerializeField] private float noiseInterval = 0.04f;
-    [SerializeField] private float jitterAmount = 2.5f;
+	[SerializeField] private float noiseInterval = 0.04f;
+	[SerializeField] private float jitterAmount = 2.5f;
 
-    [Header("光るエフェクト")]
-    [Tooltip("危険方向に表示する赤色エフェクトPrefab")]
-    [SerializeField] private GameObject dangerEffectPrefab;
+	[Header("光るエフェクト")]
+	[Tooltip("危険方向に表示する赤色エフェクトPrefab")]
+	[SerializeField] private GameObject dangerEffectPrefab;
 
-    [Tooltip("選択方向に表示する青色エフェクトPrefab")]
-    [SerializeField] private GameObject selectedEffectPrefab;
+	[Tooltip("選択方向に表示する青色エフェクトPrefab")]
+	[SerializeField] private GameObject selectedEffectPrefab;
 
-    [Header("選択枠線（白に近い水色）")]
-    [SerializeField]
-    private Color frameColorA = new Color(0.70f, 0.92f, 1f, 1f);
+	[Header("選択枠線（白に近い水色）")]
+	[SerializeField]
+	private Color frameColorA = new Color(0.70f, 0.92f, 1f, 1f);
 
-    [SerializeField]
-    private Color frameColorB = new Color(0.92f, 0.99f, 1f, 1f);
+	[SerializeField]
+	private Color frameColorB = new Color(0.92f, 0.99f, 1f, 1f);
 
-    [Tooltip("従来方式（Outline）の太さ。シェーダー方式ではマテリアルのFrame Widthで調整")]
-    [SerializeField] private float frameThickness = 6f;
-    [SerializeField] private float frameBlinkSpeed = 6f;
+	[Tooltip("従来方式（Outline）の太さ。シェーダー方式ではマテリアルのFrame Widthで調整")]
+	[SerializeField] private float frameThickness = 6f;
+	[SerializeField] private float frameBlinkSpeed = 6f;
 
-    [Header("選択した瞬間の演出")]
-    [Tooltip("選択した瞬間に一瞬大きくなる倍率。最後は1倍(普通の大きさ)に戻る")]
-    [SerializeField] private float selectPunchScale = 1.35f;
-    [SerializeField] private float selectPunchDuration = 0.18f;
+	[Header("選択した瞬間の演出")]
+	[Tooltip("選択した瞬間に一瞬大きくなる倍率。最後は1倍(普通の大きさ)に戻る")]
+	[SerializeField] private float selectPunchScale = 1.35f;
+	[SerializeField] private float selectPunchDuration = 0.18f;
 
-    [Header("着弾演出")]
-    [SerializeField] private float impactPunchScale = 1.5f;
-    [SerializeField] private float impactFinalScale = 0.8f;
-    [SerializeField] private float impactPunchDuration = 0.25f;
+	[Header("着弾演出")]
+	[SerializeField] private float impactPunchScale = 1.5f;
+	[SerializeField] private float impactFinalScale = 0.8f;
+	[SerializeField] private float impactPunchDuration = 0.25f;
 
-    [Header("Player被弾時の赤色点滅")]
-    [Tooltip("空の場合はPlayerから自動取得")]
-    [SerializeField] private SpriteRenderer playerSpriteRenderer;
+	[Header("Player被弾時の赤色点滅")]
+	[Tooltip("空の場合はPlayerから自動取得")]
+	[SerializeField] private SpriteRenderer playerSpriteRenderer;
 
-    [SerializeField] private Color playerHitColor = Color.red;
+	[SerializeField] private Color playerHitColor = Color.red;
 
-    [SerializeField] private float playerHitFlashDuration = 0.6f;
+	[SerializeField] private float playerHitFlashDuration = 0.6f;
 
-    [SerializeField] private float playerHitFlashSpeed = 12f;
+	[SerializeField] private float playerHitFlashSpeed = 12f;
 
-    [Header("入力")]
-    [SerializeField] private float coyoteTime = 0.1f;
-    [SerializeField] private bool useKeyboardInput = false;
+	[Header("入力")]
+	[SerializeField] private float coyoteTime = 0.1f;
+	[SerializeField] private bool useKeyboardInput = false;
 
-    [Header("結果通知")]
-    public UnityEvent onHit = new UnityEvent();
-    public UnityEvent onAvoid = new UnityEvent();
+	[Header("結果通知")]
+	public UnityEvent onHit = new UnityEvent();
+	public UnityEvent onAvoid = new UnityEvent();
 
-    [SerializeField] private bool noSelectionIsHit = true;
+	[SerializeField] private bool noSelectionIsHit = true;
 
-    [Header("BattleManager連携")]
-    [SerializeField] private BattleManager battleManager;
+	[Header("BattleManager連携")]
+	[SerializeField] private BattleManager battleManager;
 
-    [Header("敵の攻撃シーケンス")]
-    [SerializeField] private int dangerDirectionCount = 2;
-    [SerializeField] private float beatInterval = 0.5f;
-    [SerializeField] private float startWaitTimeout = 15f;
+	[Header("敵の攻撃シーケンス")]
+	[SerializeField] private int dangerDirectionCount = 2;
+	[SerializeField] private float beatInterval = 0.5f;
+	[SerializeField] private float startWaitTimeout = 15f;
 
-    [Header("攻撃終了後の非表示")]
-    [SerializeField] private float hideDelayAfterAttack = 0.3f;
+	[Header("攻撃パターン")]
+	[SerializeField] private AttackPattern attackPattern = AttackPattern.Normal;
 
-    public UnityEvent onImagesHidden = new UnityEvent();
+	[Tooltip("攻撃のたびにここからパターンを抽選する。空なら上の「Attack Pattern」に固定")]
+	[SerializeField] private AttackPattern[] randomPatternPool = { };
 
-    public event Action OnHit;
-    public event Action OnAvoid;
+	[Tooltip("同じパターンが続けて選ばれるのを避ける（候補が2つ以上のとき）")]
+	[SerializeField] private bool avoidSamePatternInRow = true;
 
-    private bool waitingAttackFinish;
-    private bool pendingHit;
+	[Tooltip("広範囲の危険方向数（最大3。4方向すべては危険にしない）")]
+	[Range(1, 3)]
+	[SerializeField] private int wideDangerCount = 3;
 
-    public BeatPhase Phase { get; private set; } = BeatPhase.Idle;
+	[Tooltip("連続攻撃の2セット目（高速）の拍間隔")]
+	[SerializeField] private float fastBeatInterval = 0.25f;
 
-    // シェーダープロパティID
-    private static readonly int DangerId = Shader.PropertyToID("_Danger");
-    private static readonly int SelectedId = Shader.PropertyToID("_Selected");
-    private static readonly int BrightenId = Shader.PropertyToID("_Brighten");
-    private static readonly int FrameColorAId = Shader.PropertyToID("_FrameColorA");
-    private static readonly int FrameColorBId = Shader.PropertyToID("_FrameColorB");
+	[Tooltip("連続攻撃の1セット目と2セット目の間の待ち時間")]
+	[SerializeField] private float comboGap = 0.2f;
 
-    // ------------------------------------------------------------
-    // 1方向ぶんの画像情報
-    // ------------------------------------------------------------
-    private class Slot
-    {
-        public RectTransform rect;
-        public Image image;
-
-        // 危険方向表示用の複製画像（従来方式）
-        public Image overlayImage;
-
-        // シェーダー方式用に複製したマテリアル（nullなら従来方式）
-        public Material material;
-
-        // 光るエフェクト
-        public GameObject dangerEffectObject;
-        public GameObject selectedEffectObject;
-
-        public Outline outline;
-
-        public Sprite defaultSprite;
-        public Color defaultColor;
-        public Vector3 defaultScale;
-
-        public Vector2 startPos;
-        public Vector2 endPos;
-        public Vector2 basePos;
-        public Vector2 jitter;
+	[Header("一言ヒント")]
+	[Tooltip("攻撃開始時（拍1の前）にヒントを出すか")]
+	[SerializeField] private bool useHint = true;
 
-        public bool isDanger;
-        public bool isSelected;
-        public Color dangerColor;
+	[Tooltip("ヒントを出してから拍1を始めるまでの待ち時間。0なら待たずに拍を始める")]
+	[SerializeField] private float hintDuration = 1.5f;
 
-        public float scale = 1f;
-        public float restScale = 1f;
-
-        public bool punching;
-        public float punchTimer;
-        public float punchDuration;
-        public float punchPeak;
-        public float punchEnd;
-    }
+	[Tooltip("ヒント表示のタイミングで、決まったパターンを渡す。EnemyHintUI.ShowHintForPattern を接続する")]
+	public UnityEvent<AttackPattern> onHintShown = new UnityEvent<AttackPattern>();
 
-    private readonly Slot[] slots = new Slot[4];
+	[Header("攻撃終了後の非表示")]
+	[SerializeField] private float hideDelayAfterAttack = 0.3f;
 
-    private readonly HashSet<ArrowDirection> dangerDirections =
-        new HashSet<ArrowDirection>();
-
-    private ArrowDirection? selectedDirection;
+	public UnityEvent onImagesHidden = new UnityEvent();
 
-    private Transform player;
-    private RectTransform canvasRect;
+	public event Action OnHit;
+	public event Action OnAvoid;
 
-    private float timer;
-    private bool isMoving;
-    private bool hasStarted;
-
-    private float noiseTimer;
-    private float coyoteRemaining;
-
-    private Coroutine attackRoutine;
-
-    // Player点滅用
-    private Coroutine playerHitFlashCoroutine;
-    private Color playerDefaultColor = Color.white;
-
-    // ------------------------------------------------------------
-    // 初期化
-    // ------------------------------------------------------------
-    private void Awake()
-    {
-        if (targetCanvas == null)
-        {
-            targetCanvas = GetComponentInParent<Canvas>();
-
-            if (targetCanvas == null)
-            {
-                targetCanvas = FindFirstObjectByType<Canvas>();
-            }
-        }
-
-        if (targetCanvas != null)
-        {
-            canvasRect = targetCanvas.GetComponent<RectTransform>();
-        }
-
-        FindPlayer();
-
-        // PlayerのSpriteRendererを取得
-        FindPlayerSpriteRenderer();
-
-        CreateSlot(ArrowDirection.Up, upImage);
-        CreateSlot(ArrowDirection.Down, downImage);
-        CreateSlot(ArrowDirection.Left, leftImage);
-        CreateSlot(ArrowDirection.Right, rightImage);
-
-        SetImagesActive(false);
-    }
-
-    private void OnDestroy()
-    {
-        // 方向ごとに複製したマテリアルを破棄
-        for (int i = 0; i < slots.Length; i++)
-        {
-            if (slots[i] != null && slots[i].material != null)
-            {
-                Destroy(slots[i].material);
-            }
-        }
-    }
-
-    private void Update()
-    {
-        float dt = Time.deltaTime;
-
-        UpdateSpreadMove(dt);
-        UpdateCoyoteTime(dt);
-
-        if (useKeyboardInput)
-        {
-            HandleKeyboardInput();
-        }
-
-        noiseTimer -= dt;
-
-        bool reroll = noiseTimer <= 0f;
-
-        if (reroll)
-        {
-            noiseTimer = Mathf.Max(0.005f, noiseInterval);
-        }
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            Slot slot = slots[i];
-
-            if (slot == null) continue;
-
-            UpdateScale(slot, dt);
-            UpdateVisual(slot, reroll);
-
-            if (isMoving || slot.isDanger || slot.isSelected)
-            {
-                slot.rect.anchoredPosition =
-                    slot.basePos + slot.jitter;
-            }
-        }
-
-        CheckAttackFinished();
-    }
-
-    // ------------------------------------------------------------
-    // PlayerのSpriteRenderer取得
-    // ------------------------------------------------------------
-    private void FindPlayerSpriteRenderer()
-    {
-        if (player == null)
-        {
-            FindPlayer();
-        }
-
-        if (player == null)
-            return;
-
-        // Inspectorで設定されていなければPlayerから取得
-        if (playerSpriteRenderer == null)
-        {
-            playerSpriteRenderer =
-                player.GetComponent<SpriteRenderer>();
-
-            // Player本体にない場合は子オブジェクトから取得
-            if (playerSpriteRenderer == null)
-            {
-                playerSpriteRenderer =
-                    player.GetComponentInChildren<SpriteRenderer>();
-            }
-        }
-
-        if (playerSpriteRenderer != null)
-        {
-            playerDefaultColor = playerSpriteRenderer.color;
-        }
-        else
-        {
-            Debug.LogWarning(
-                "PlayerのSpriteRendererが見つかりません。"
-            );
-        }
-    }
-
-    // ------------------------------------------------------------
-    // Player被弾時の赤色点滅
-    // ------------------------------------------------------------
-    /// <summary>
-    /// Playerが攻撃を受けたときに赤色点滅を開始する。
-    /// </summary>
-    private void StartPlayerHitFlash()
-    {
-        if (playerSpriteRenderer == null)
-        {
-            FindPlayerSpriteRenderer();
-        }
-
-        if (playerSpriteRenderer == null)
-            return;
-
-        // すでに点滅中なら一度停止する
-        if (playerHitFlashCoroutine != null)
-        {
-            StopCoroutine(playerHitFlashCoroutine);
-
-            playerSpriteRenderer.color = playerDefaultColor;
-
-            playerHitFlashCoroutine = null;
-        }
-
-        playerHitFlashCoroutine =
-            StartCoroutine(PlayerHitFlashEffect());
-    }
-
-    /// <summary>
-    /// Player本体だけを赤く点滅させる。
-    /// </summary>
-    private IEnumerator PlayerHitFlashEffect()
-    {
-        if (playerSpriteRenderer == null)
-        {
-            playerHitFlashCoroutine = null;
-            yield break;
-        }
-
-        float elapsed = 0f;
-
-        while (elapsed < playerHitFlashDuration)
-        {
-            elapsed += Time.deltaTime;
-
-            float flash = Mathf.PingPong(
-                elapsed * playerHitFlashSpeed,
-                1f
-            );
-
-            playerSpriteRenderer.color = Color.Lerp(
-                playerDefaultColor,
-                playerHitColor,
-                flash
-            );
-
-            yield return null;
-        }
-
-        // 最後に元の色へ戻す
-        if (playerSpriteRenderer != null)
-        {
-            playerSpriteRenderer.color = playerDefaultColor;
-        }
-
-        playerHitFlashCoroutine = null;
-    }
-
-    // ------------------------------------------------------------
-    // エフェクト生成
-    // ------------------------------------------------------------
-    private GameObject CreateEffect(
-        GameObject prefab,
-        RectTransform parent,
-        string objectName)
-    {
-        if (prefab == null || parent == null)
-            return null;
-
-        GameObject effect = Instantiate(
-            prefab,
-            parent,
-            false
-        );
-
-        effect.name = objectName;
-
-        RectTransform effectRect =
-            effect.GetComponent<RectTransform>();
-
-        if (effectRect != null)
-        {
-            effectRect.anchorMin = Vector2.zero;
-            effectRect.anchorMax = Vector2.one;
-
-            effectRect.offsetMin = Vector2.zero;
-            effectRect.offsetMax = Vector2.zero;
-
-            effectRect.localPosition = Vector3.zero;
-            effectRect.localRotation = Quaternion.identity;
-            effectRect.localScale = Vector3.one;
-        }
-
-        effect.SetActive(false);
-
-        return effect;
-    }
-
-    private void SetEffectActive(GameObject effect, bool active)
-    {
-        if (effect == null)
-            return;
-
-        if (effect.activeSelf != active)
-        {
-            effect.SetActive(active);
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 攻撃終了確認
-    // ------------------------------------------------------------
-    private void CheckAttackFinished()
-    {
-        if (!waitingAttackFinish)
-            return;
-
-        foreach (ArrowDirection dir in dangerDirections)
-        {
-            Slot slot = slots[(int)dir];
-
-            if (slot != null && slot.punching)
-                return;
-        }
-
-        waitingAttackFinish = false;
-
-        if (pendingHit)
-        {
-            // Player本体だけを赤く点滅
-            StartPlayerHitFlash();
-
-            onHit?.Invoke();
-            OnHit?.Invoke();
-        }
-        else
-        {
-            onAvoid?.Invoke();
-            OnAvoid?.Invoke();
-        }
-
-        if (battleManager != null)
-        {
-            battleManager.OnEnemyAttackFinished();
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 攻撃シーケンス
-    // ------------------------------------------------------------
-    public void StartEnemyAttack()
-    {
-        if (attackRoutine != null)
-            return;
-
-        MonoBehaviour host = battleManager != null
-            ? (MonoBehaviour)battleManager
-            : this;
-
-        if (!host.isActiveAndEnabled)
-        {
-            Debug.LogWarning(
-                "DirectionImageController: 攻撃シーケンスを開始できません。"
-            );
-
-            return;
-        }
-
-        attackRoutine = host.StartCoroutine(EnemyAttackSequence());
-    }
-
-    private IEnumerator EnemyAttackSequence()
-    {
-        float waited = 0f;
-
-        while (!hasStarted || isMoving)
-        {
-            waited += Time.deltaTime;
-
-            if (waited >= startWaitTimeout)
-            {
-                Debug.LogWarning(
-                    "4方向の画像が開始されませんでした。攻撃を中止します。"
-                );
-
-                attackRoutine = null;
-
-                if (battleManager != null)
-                {
-                    battleManager.OnEnemyAttackFinished();
-                }
-
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        ArrowDirection[] dangers =
-            PickRandomDirections(dangerDirectionCount);
-
-        int firstCount = Mathf.CeilToInt(dangers.Length / 2f);
-
-        ArrowDirection[] beat1 =
-            new ArrowDirection[firstCount];
-
-        ArrowDirection[] beat2 =
-            new ArrowDirection[dangers.Length - firstCount];
-
-        Array.Copy(dangers, 0, beat1, 0, beat1.Length);
-        Array.Copy(dangers, firstCount, beat2, 0, beat2.Length);
-
-        BeginBeat1(beat1);
-
-        yield return new WaitForSeconds(beatInterval);
-
-        BeginBeat2(beat2);
-
-        yield return new WaitForSeconds(beatInterval);
-
-        BeginBeat3();
-
-        while ((Phase != BeatPhase.Attack || waitingAttackFinish)
-               && Phase != BeatPhase.Idle)
-        {
-            yield return null;
-        }
-
-        if (hideDelayAfterAttack > 0f)
-        {
-            yield return new WaitForSeconds(hideDelayAfterAttack);
-        }
-
-        HideImages();
-
-        attackRoutine = null;
-    }
-
-    public void HideImages()
-    {
-        ResetBeat();
-
-        isMoving = false;
-        hasStarted = false;
-
-        SetImagesActive(false);
-
-        onImagesHidden?.Invoke();
-    }
-
-    private ArrowDirection[] PickRandomDirections(int count)
-    {
-        ArrowDirection[] all =
-        {
-            ArrowDirection.Up,
-            ArrowDirection.Down,
-            ArrowDirection.Left,
-            ArrowDirection.Right
-        };
-
-        for (int i = all.Length - 1; i > 0; i--)
-        {
-            int j = UnityEngine.Random.Range(0, i + 1);
-
-            ArrowDirection tmp = all[i];
-            all[i] = all[j];
-            all[j] = tmp;
-        }
-
-        count = Mathf.Clamp(count, 1, all.Length);
-
-        ArrowDirection[] result = new ArrowDirection[count];
-
-        Array.Copy(all, result, count);
-
-        return result;
-    }
-
-    // ------------------------------------------------------------
-    // 拍の進行
-    // ------------------------------------------------------------
-    public void BeginBeat1(params ArrowDirection[] dangers)
-    {
-        ClearBeatState();
-
-        Phase = BeatPhase.Beat1;
-
-        AddDangers(dangers);
-    }
-
-    public void BeginBeat2(params ArrowDirection[] dangers)
-    {
-        Phase = BeatPhase.Beat2;
-
-        AddDangers(dangers);
-    }
-
-    public void BeginBeat3()
-    {
-        Phase = BeatPhase.Beat3;
-
-        coyoteRemaining = Mathf.Max(0f, coyoteTime);
-
-        if (coyoteRemaining <= 0f)
-        {
-            TriggerAttack();
-        }
-    }
-
-    public void SelectDirection(ArrowDirection direction)
-    {
-        if (!IsInputOpen)
-        {
-            Debug.Log("[DIC] 入力受付外のため無視: Phase=" + Phase);
-            return;
-        }
-
-        if (selectedDirection.HasValue &&
-            selectedDirection.Value == direction)
-        {
-            return;
-        }
-
-        if (selectedDirection.HasValue)
-        {
-            SetSelected(selectedDirection.Value, false);
-        }
-
-        selectedDirection = direction;
-        Debug.Log("[DIC] 選択: " + direction + " / brighten=" + selectedBrighten);
-
-        SetSelected(direction, true);
-
-        // 選択した瞬間に一瞬大きくなって、普通の大きさ(1倍)に戻る
-        Slot slot = slots[(int)direction];
-
-        if (slot != null)
-        {
-            StartPunch(
-                slot,
-                selectPunchScale,
-                1f,
-                selectPunchDuration
-            );
-        }
-    }
-
-    public void ResetBeat()
-    {
-        ClearBeatState();
-
-        Phase = BeatPhase.Idle;
-    }
-
-    public bool IsInputOpen
-    {
-        get
-        {
-            switch (Phase)
-            {
-                case BeatPhase.Beat1:
-                case BeatPhase.Beat2:
-                    return true;
-
-                case BeatPhase.Beat3:
-                    return coyoteRemaining > 0f;
-
-                default:
-                    return false;
-            }
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 危険方向の設定
-    // ------------------------------------------------------------
-    private void AddDangers(ArrowDirection[] dangers)
-    {
-        if (dangers == null) return;
-
-        foreach (ArrowDirection dir in dangers)
-        {
-            if (!dangerDirections.Add(dir))
-                continue;
-
-            Slot slot = slots[(int)dir];
-
-            if (slot == null) continue;
-
-            slot.isDanger = true;
-            slot.dangerColor = PickDangerColor();
-
-            // 従来方式のときだけ複製Imageで赤色表示
-            if (slot.material == null)
-            {
-                slot.overlayImage.sprite =
-                    glitchSprite != null
-                    ? glitchSprite
-                    : slot.defaultSprite;
-
-                slot.overlayImage.color = slot.dangerColor;
-                slot.overlayImage.enabled = true;
-            }
-
-            // 赤色の危険エフェクトを表示
-            SetEffectActive(
-                slot.dangerEffectObject,
-                true
-            );
-        }
-    }
-
-    private void UpdateCoyoteTime(float dt)
-    {
-        if (Phase != BeatPhase.Beat3)
-            return;
-
-        coyoteRemaining -= dt;
-
-        if (coyoteRemaining <= 0f)
-        {
-            coyoteRemaining = 0f;
-
-            TriggerAttack();
-        }
-    }
-
-    private void TriggerAttack()
-    {
-        Phase = BeatPhase.Attack;
-
-        foreach (ArrowDirection dir in dangerDirections)
-        {
-            Slot slot = slots[(int)dir];
-
-            if (slot == null) continue;
-
-            StartPunch(
-                slot,
-                impactPunchScale,
-                impactFinalScale,
-                impactPunchDuration
-            );
-        }
-
-        bool selectedDanger =
-            selectedDirection.HasValue &&
-            dangerDirections.Contains(selectedDirection.Value);
-
-        pendingHit = selectedDirection.HasValue
-            ? selectedDanger
-            : noSelectionIsHit;
-
-        waitingAttackFinish = true;
-
-        if (dangerDirections.Count == 0)
-        {
-            waitingAttackFinish = false;
-
-            if (pendingHit)
-            {
-                StartPlayerHitFlash();
-
-                onHit?.Invoke();
-                OnHit?.Invoke();
-            }
-            else
-            {
-                onAvoid?.Invoke();
-                OnAvoid?.Invoke();
-            }
-
-            if (battleManager != null)
-            {
-                battleManager.OnEnemyAttackFinished();
-            }
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 拍状態の初期化
-    // ------------------------------------------------------------
-    private void ClearBeatState()
-    {
-        dangerDirections.Clear();
-
-        selectedDirection = null;
-
-        coyoteRemaining = 0f;
-
-        waitingAttackFinish = false;
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            Slot slot = slots[i];
-
-            if (slot == null) continue;
-
-            slot.isDanger = false;
-            slot.isSelected = false;
-            slot.jitter = Vector2.zero;
-
-            slot.punching = false;
-            slot.scale = 1f;
-            slot.restScale = 1f;
-
-            slot.image.sprite = slot.defaultSprite;
-            slot.image.color = slot.defaultColor;
-
-            // シェーダー方式の状態をリセット
-            if (slot.material != null)
-            {
-                slot.material.SetFloat(DangerId, 0f);
-                slot.material.SetFloat(SelectedId, 0f);
-            }
-
-            // 赤色表示用の複製画像を非表示
-            slot.overlayImage.enabled = false;
-            slot.overlayImage.sprite = slot.defaultSprite;
-            slot.overlayImage.color = Color.white;
-
-            // 赤色・青色エフェクトを非表示
-            SetEffectActive(
-                slot.dangerEffectObject,
-                false
-            );
-
-            SetEffectActive(
-                slot.selectedEffectObject,
-                false
-            );
-
-            // 枠線を非表示
-            slot.outline.enabled = false;
-
-            slot.rect.localScale = slot.defaultScale;
-
-            if (hasStarted)
-            {
-                slot.rect.anchoredPosition = slot.basePos;
-            }
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 選択状態
-    // ------------------------------------------------------------
-    private void SetSelected(ArrowDirection dir, bool selected)
-    {
-        Slot slot = slots[(int)dir];
-
-        if (slot == null)
-        {
-            Debug.LogWarning("[DIC] Slotが未作成です: " + dir);
-            return;
-        }
-
-        slot.isSelected = selected;
-
-        // 従来方式のときだけOutlineで枠線を表示
-        if (slot.material == null)
-        {
-            slot.outline.effectDistance =
-                new Vector2(frameThickness, frameThickness);
-            slot.outline.effectColor = frameColorA;
-            slot.outline.enabled = selected;
-        }
-
-        // 青色エフェクトの表示・非表示
-        SetEffectActive(
-            slot.selectedEffectObject,
-            selected
-        );
-
-        if (!selected)
-        {
-            slot.jitter = Vector2.zero;
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 見た目の更新
-    // ------------------------------------------------------------
-    private void UpdateVisual(Slot slot, bool reroll)
-    {
-        // ---------- シェーダー方式 ----------
-        if (slot.material != null)
-        {
-            // 小刻みな震えはC#側で位置をずらす
-            if (slot.isDanger && reroll)
-            {
-                slot.jitter = new Vector2(
-                    UnityEngine.Random.Range(-jitterAmount, jitterAmount),
-                    UnityEngine.Random.Range(-jitterAmount, jitterAmount)
-                );
-            }
-
-            slot.material.SetFloat(DangerId, slot.isDanger ? 1f : 0f);
-            slot.material.SetFloat(SelectedId, slot.isSelected ? 1f : 0f);
-            slot.material.SetFloat(BrightenId, selectedBrighten);
-            slot.material.SetColor(FrameColorAId, frameColorA);
-            slot.material.SetColor(FrameColorBId, frameColorB);
-
-            slot.overlayImage.enabled = false;
-
-            return;
-        }
-
-        // ---------- 従来方式（Sprite重ね + Outline） ----------
-
-        // 選択中は元の色を白に近づけて少し明るくする
-        if (slot.isSelected)
-        {
-            Color bright = Color.Lerp(
-                slot.defaultColor,
-                Color.white,
-                selectedBrighten
-            );
-
-            bright.a = slot.defaultColor.a;
-
-            slot.image.color = bright;
-        }
-        else
-        {
-            slot.image.color = slot.defaultColor;
-        }
-
-        if (slot.isDanger)
-        {
-            if (reroll)
-            {
-                slot.dangerColor = PickDangerColor();
-
-                slot.jitter = new Vector2(
-                    UnityEngine.Random.Range(-jitterAmount, jitterAmount),
-                    UnityEngine.Random.Range(-jitterAmount, jitterAmount)
-                );
-            }
-
-            slot.overlayImage.color = slot.dangerColor;
-            slot.overlayImage.enabled = true;
-        }
-        else
-        {
-            slot.overlayImage.enabled = false;
-        }
-
-        if (slot.isSelected)
-        {
-            float k = Mathf.PingPong(
-                Time.time * frameBlinkSpeed,
-                1f
-            );
-
-            slot.outline.effectDistance =
-                new Vector2(frameThickness, frameThickness);
-
-            slot.outline.effectColor =
-                Color.Lerp(frameColorA, frameColorB, k);
-        }
-    }
-
-    private Color PickDangerColor()
-    {
-        if (dangerColors == null || dangerColors.Length == 0)
-            return Color.red;
-
-        return dangerColors[
-            UnityEngine.Random.Range(0, dangerColors.Length)
-        ];
-    }
-
-    // ------------------------------------------------------------
-    // 拡大・縮小演出
-    // ------------------------------------------------------------
-    private void StartPunch(
-        Slot slot,
-        float peak,
-        float endScale,
-        float duration)
-    {
-        slot.punching = true;
-        slot.punchTimer = 0f;
-        slot.punchPeak = peak;
-        slot.punchEnd = endScale;
-        slot.punchDuration = Mathf.Max(0.01f, duration);
-    }
-
-    private void UpdateScale(Slot slot, float dt)
-    {
-        if (slot.punching)
-        {
-            slot.punchTimer += dt;
-
-            float t = Mathf.Clamp01(
-                slot.punchTimer / slot.punchDuration
-            );
-
-            const float peakTime = 0.3f;
-
-            if (t < peakTime)
-            {
-                float k = t / peakTime;
-
-                k = 1f - (1f - k) * (1f - k);
-
-                slot.scale = Mathf.Lerp(
-                    slot.restScale,
-                    slot.punchPeak,
-                    k
-                );
-            }
-            else
-            {
-                float k = (t - peakTime) / (1f - peakTime);
-
-                slot.scale = Mathf.Lerp(
-                    slot.punchPeak,
-                    slot.punchEnd,
-                    Mathf.SmoothStep(0f, 1f, k)
-                );
-            }
-
-            if (t >= 1f)
-            {
-                slot.punching = false;
-
-                slot.restScale = slot.punchEnd;
-
-                slot.scale = slot.punchEnd;
-            }
-        }
-
-        if (slot.punching || slot.scale != 1f)
-        {
-            slot.rect.localScale =
-                slot.defaultScale * slot.scale;
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 入力
-    // ------------------------------------------------------------
-    private void HandleKeyboardInput()
-    {
+	private bool waitingAttackFinish;
+	private bool pendingHit;
+
+	// フェイントの拍3は入力を受け付け続ける
+	private bool beat3InputOpen;
+
+	// BattleManagerへ攻撃終了を通知するか（連続攻撃の1セット目は通知しない）
+	private bool notifyBattleManager = true;
+
+	public BeatPhase Phase { get; private set; } = BeatPhase.Idle;
+
+	/// <summary>現在の攻撃パターン（外部から参照・設定可能）。</summary>
+	public AttackPattern CurrentPattern
+	{
+		get => attackPattern;
+		set => attackPattern = value;
+	}
+
+	// シェーダープロパティID
+	private static readonly int DangerId = Shader.PropertyToID("_Danger");
+	private static readonly int SelectedId = Shader.PropertyToID("_Selected");
+	private static readonly int BrightenId = Shader.PropertyToID("_Brighten");
+	private static readonly int FrameColorAId = Shader.PropertyToID("_FrameColorA");
+	private static readonly int FrameColorBId = Shader.PropertyToID("_FrameColorB");
+
+	// ------------------------------------------------------------
+	// 1方向ぶんの画像情報
+	// ------------------------------------------------------------
+	private class Slot
+	{
+		public RectTransform rect;
+		public Image image;
+
+		// 危険方向表示用の複製画像（従来方式）
+		public Image overlayImage;
+
+		// シェーダー方式用に複製したマテリアル（nullなら従来方式）
+		public Material material;
+
+		// 光るエフェクト
+		public GameObject dangerEffectObject;
+		public GameObject selectedEffectObject;
+
+		public Outline outline;
+
+		public Sprite defaultSprite;
+		public Color defaultColor;
+		public Vector3 defaultScale;
+
+		public Vector2 startPos;
+		public Vector2 endPos;
+		public Vector2 basePos;
+		public Vector2 jitter;
+
+		public bool isDanger;
+		public bool isSelected;
+		public Color dangerColor;
+
+		public float scale = 1f;
+		public float restScale = 1f;
+
+		public bool punching;
+		public float punchTimer;
+		public float punchDuration;
+		public float punchPeak;
+		public float punchEnd;
+	}
+
+	private readonly Slot[] slots = new Slot[4];
+
+	private readonly HashSet<ArrowDirection> dangerDirections =
+		new HashSet<ArrowDirection>();
+
+	private ArrowDirection? selectedDirection;
+
+	private Transform player;
+	private RectTransform canvasRect;
+
+	private float timer;
+	private bool isMoving;
+	private bool hasStarted;
+
+	private float noiseTimer;
+	private float coyoteRemaining;
+
+	private Coroutine attackRoutine;
+
+	// Player点滅用
+	private Coroutine playerHitFlashCoroutine;
+	private Color playerDefaultColor = Color.white;
+
+	// ------------------------------------------------------------
+	// 初期化
+	// ------------------------------------------------------------
+	private void Awake()
+	{
+		if (targetCanvas == null)
+		{
+			targetCanvas = GetComponentInParent<Canvas>();
+
+			if (targetCanvas == null)
+			{
+				targetCanvas = FindFirstObjectByType<Canvas>();
+			}
+		}
+
+		if (targetCanvas != null)
+		{
+			canvasRect = targetCanvas.GetComponent<RectTransform>();
+		}
+
+		FindPlayer();
+
+		// PlayerのSpriteRendererを取得
+		FindPlayerSpriteRenderer();
+
+		CreateSlot(ArrowDirection.Up, upImage);
+		CreateSlot(ArrowDirection.Down, downImage);
+		CreateSlot(ArrowDirection.Left, leftImage);
+		CreateSlot(ArrowDirection.Right, rightImage);
+
+		SetImagesActive(false);
+	}
+
+	private void OnDestroy()
+	{
+		// 方向ごとに複製したマテリアルを破棄
+		for (int i = 0; i < slots.Length; i++)
+		{
+			if (slots[i] != null && slots[i].material != null)
+			{
+				Destroy(slots[i].material);
+			}
+		}
+	}
+
+	private void Update()
+	{
+		float dt = Time.deltaTime;
+
+		UpdateSpreadMove(dt);
+		UpdateCoyoteTime(dt);
+
+		if (useKeyboardInput)
+		{
+			HandleKeyboardInput();
+		}
+
+		noiseTimer -= dt;
+
+		bool reroll = noiseTimer <= 0f;
+
+		if (reroll)
+		{
+			noiseTimer = Mathf.Max(0.005f, noiseInterval);
+		}
+
+		for (int i = 0; i < slots.Length; i++)
+		{
+			Slot slot = slots[i];
+
+			if (slot == null) continue;
+
+			UpdateScale(slot, dt);
+			UpdateVisual(slot, reroll);
+
+			if (isMoving || slot.isDanger || slot.isSelected)
+			{
+				slot.rect.anchoredPosition =
+					slot.basePos + slot.jitter;
+			}
+		}
+
+		CheckAttackFinished();
+	}
+
+	// ------------------------------------------------------------
+	// PlayerのSpriteRenderer取得
+	// ------------------------------------------------------------
+	private void FindPlayerSpriteRenderer()
+	{
+		if (player == null)
+		{
+			FindPlayer();
+		}
+
+		if (player == null)
+			return;
+
+		// Inspectorで設定されていなければPlayerから取得
+		if (playerSpriteRenderer == null)
+		{
+			playerSpriteRenderer =
+				player.GetComponent<SpriteRenderer>();
+
+			// Player本体にない場合は子オブジェクトから取得
+			if (playerSpriteRenderer == null)
+			{
+				playerSpriteRenderer =
+					player.GetComponentInChildren<SpriteRenderer>();
+			}
+		}
+
+		if (playerSpriteRenderer != null)
+		{
+			playerDefaultColor = playerSpriteRenderer.color;
+		}
+		else
+		{
+			Debug.LogWarning(
+				"PlayerのSpriteRendererが見つかりません。"
+			);
+		}
+	}
+
+	// ------------------------------------------------------------
+	// Player被弾時の赤色点滅
+	// ------------------------------------------------------------
+	/// <summary>
+	/// Playerが攻撃を受けたときに赤色点滅を開始する。
+	/// </summary>
+	private void StartPlayerHitFlash()
+	{
+		if (playerSpriteRenderer == null)
+		{
+			FindPlayerSpriteRenderer();
+		}
+
+		if (playerSpriteRenderer == null)
+			return;
+
+		// すでに点滅中なら一度停止する
+		if (playerHitFlashCoroutine != null)
+		{
+			StopCoroutine(playerHitFlashCoroutine);
+
+			playerSpriteRenderer.color = playerDefaultColor;
+
+			playerHitFlashCoroutine = null;
+		}
+
+		playerHitFlashCoroutine =
+			StartCoroutine(PlayerHitFlashEffect());
+	}
+
+	/// <summary>
+	/// Player本体だけを赤く点滅させる。
+	/// </summary>
+	private IEnumerator PlayerHitFlashEffect()
+	{
+		if (playerSpriteRenderer == null)
+		{
+			playerHitFlashCoroutine = null;
+			yield break;
+		}
+
+		float elapsed = 0f;
+
+		while (elapsed < playerHitFlashDuration)
+		{
+			elapsed += Time.deltaTime;
+
+			float flash = Mathf.PingPong(
+				elapsed * playerHitFlashSpeed,
+				1f
+			);
+
+			playerSpriteRenderer.color = Color.Lerp(
+				playerDefaultColor,
+				playerHitColor,
+				flash
+			);
+
+			yield return null;
+		}
+
+		// 最後に元の色へ戻す
+		if (playerSpriteRenderer != null)
+		{
+			playerSpriteRenderer.color = playerDefaultColor;
+		}
+
+		playerHitFlashCoroutine = null;
+	}
+
+	// ------------------------------------------------------------
+	// エフェクト生成
+	// ------------------------------------------------------------
+	private GameObject CreateEffect(
+		GameObject prefab,
+		RectTransform parent,
+		string objectName)
+	{
+		if (prefab == null || parent == null)
+			return null;
+
+		GameObject effect = Instantiate(
+			prefab,
+			parent,
+			false
+		);
+
+		effect.name = objectName;
+
+		RectTransform effectRect =
+			effect.GetComponent<RectTransform>();
+
+		if (effectRect != null)
+		{
+			effectRect.anchorMin = Vector2.zero;
+			effectRect.anchorMax = Vector2.one;
+
+			effectRect.offsetMin = Vector2.zero;
+			effectRect.offsetMax = Vector2.zero;
+
+			effectRect.localPosition = Vector3.zero;
+			effectRect.localRotation = Quaternion.identity;
+			effectRect.localScale = Vector3.one;
+		}
+
+		effect.SetActive(false);
+
+		return effect;
+	}
+
+	private void SetEffectActive(GameObject effect, bool active)
+	{
+		if (effect == null)
+			return;
+
+		if (effect.activeSelf != active)
+		{
+			effect.SetActive(active);
+		}
+	}
+
+	// ------------------------------------------------------------
+	// 攻撃終了確認
+	// ------------------------------------------------------------
+	private void CheckAttackFinished()
+	{
+		if (!waitingAttackFinish)
+			return;
+
+		foreach (ArrowDirection dir in dangerDirections)
+		{
+			Slot slot = slots[(int)dir];
+
+			if (slot != null && slot.punching)
+				return;
+		}
+
+		waitingAttackFinish = false;
+
+		if (pendingHit)
+		{
+			// Player本体だけを赤く点滅
+			StartPlayerHitFlash();
+
+			onHit?.Invoke();
+			OnHit?.Invoke();
+		}
+		else
+		{
+			onAvoid?.Invoke();
+			OnAvoid?.Invoke();
+		}
+
+		if (battleManager != null && notifyBattleManager)
+		{
+			battleManager.OnEnemyAttackFinished();
+		}
+	}
+
+	// ------------------------------------------------------------
+	// 攻撃シーケンス
+	// ------------------------------------------------------------
+	public void StartEnemyAttack()
+	{
+		if (attackRoutine != null)
+			return;
+
+		MonoBehaviour host = battleManager != null
+			? (MonoBehaviour)battleManager
+			: this;
+
+		if (!host.isActiveAndEnabled)
+		{
+			Debug.LogWarning(
+				"DirectionImageController: 攻撃シーケンスを開始できません。"
+			);
+
+			return;
+		}
+
+		attackRoutine = host.StartCoroutine(EnemyAttackSequence());
+	}
+
+	/// <summary>
+	/// パターンを指定して攻撃を開始する。
+	/// </summary>
+	public void StartEnemyAttack(AttackPattern pattern)
+	{
+		attackPattern = pattern;
+		StartEnemyAttack();
+	}
+
+	private IEnumerator EnemyAttackSequence()
+	{
+		float waited = 0f;
+
+		while (!hasStarted || isMoving)
+		{
+			waited += Time.deltaTime;
+
+			if (waited >= startWaitTimeout)
+			{
+				Debug.LogWarning(
+					"4方向の画像が開始されませんでした。攻撃を中止します。"
+				);
+
+				attackRoutine = null;
+
+				if (battleManager != null)
+				{
+					battleManager.OnEnemyAttackFinished();
+				}
+
+				yield break;
+			}
+
+			yield return null;
+		}
+
+		// 先にパターンを決める（ヒントは決まったパターンから選ばれる）
+		DecidePattern();
+
+		// 最初に一言ヒントを出す（連続攻撃でも最初の1回だけ）
+		if (useHint)
+		{
+			ShowHint();
+
+			if (hintDuration > 0f)
+			{
+				yield return new WaitForSeconds(hintDuration);
+			}
+		}
+
+		switch (attackPattern)
+		{
+			case AttackPattern.Normal:
+				yield return RunBeatSet(
+					dangerDirectionCount, beatInterval, false, true);
+				break;
+
+			case AttackPattern.Wide:
+				yield return RunBeatSet(
+					Mathf.Min(wideDangerCount, 3), beatInterval, false, true);
+				break;
+
+			case AttackPattern.Feint:
+				yield return RunBeatSet(
+					dangerDirectionCount, beatInterval, true, true);
+				break;
+
+			case AttackPattern.Combo:
+				// 1セット目は通知しない（BattleManagerへは最後だけ通知）
+				yield return RunBeatSet(
+					dangerDirectionCount, beatInterval, false, false);
+
+				yield return new WaitForSeconds(comboGap);
+
+				yield return RunBeatSet(
+					dangerDirectionCount, fastBeatInterval, false, true);
+				break;
+		}
+
+		if (hideDelayAfterAttack > 0f)
+		{
+			yield return new WaitForSeconds(hideDelayAfterAttack);
+		}
+
+		HideImages();
+
+		attackRoutine = null;
+	}
+
+	/// <summary>
+	/// randomPatternPool が設定されていれば、そこから攻撃パターンを抽選する。
+	/// 空の場合は Inspector / StartEnemyAttack(pattern) で指定された値のまま。
+	/// </summary>
+	private void DecidePattern()
+	{
+		if (randomPatternPool == null || randomPatternPool.Length == 0)
+			return;
+
+		AttackPattern previous = attackPattern;
+
+		var candidates = new List<AttackPattern>(randomPatternPool);
+
+		if (avoidSamePatternInRow && candidates.Count > 1)
+		{
+			candidates.RemoveAll(p => p == previous);
+		}
+
+		attackPattern =
+			candidates[UnityEngine.Random.Range(0, candidates.Count)];
+	}
+
+	/// <summary>
+	/// 決まったパターンをイベントで通知する。セリフの選択はUI側が行う。
+	/// </summary>
+	private void ShowHint()
+	{
+		onHintShown?.Invoke(attackPattern);
+	}
+
+	/// <summary>
+	/// 1セット分の拍進行。着弾判定が終わるまで待つ。
+	/// </summary>
+	private IEnumerator RunBeatSet(
+		int dangerCount,
+		float interval,
+		bool feint,
+		bool notifyOnFinish)
+	{
+		notifyBattleManager = notifyOnFinish;
+
+		ArrowDirection[] dangers = PickRandomDirections(dangerCount);
+
+		int firstCount = Mathf.CeilToInt(dangers.Length / 2f);
+
+		ArrowDirection[] beat1 = new ArrowDirection[firstCount];
+		ArrowDirection[] beat2 =
+			new ArrowDirection[dangers.Length - firstCount];
+
+		Array.Copy(dangers, 0, beat1, 0, beat1.Length);
+		Array.Copy(dangers, firstCount, beat2, 0, beat2.Length);
+
+		BeginBeat1(beat1);
+
+		yield return new WaitForSeconds(interval);
+
+		BeginBeat2(beat2);
+
+		yield return new WaitForSeconds(interval);
+
+		if (feint)
+		{
+			// 拍3：入力は受け付けたまま、危険方向を1つ入れ替える
+			BeginBeat3Open();
+			SwapOneDanger();
+
+			yield return new WaitForSeconds(interval);
+
+			BeginBeat4();
+		}
+		else
+		{
+			BeginBeat3();
+		}
+
+		while ((Phase != BeatPhase.Attack || waitingAttackFinish)
+			   && Phase != BeatPhase.Idle)
+		{
+			yield return null;
+		}
+
+		notifyBattleManager = true;
+	}
+
+	public void HideImages()
+	{
+		ResetBeat();
+
+		isMoving = false;
+		hasStarted = false;
+
+		SetImagesActive(false);
+
+		onImagesHidden?.Invoke();
+	}
+
+	private ArrowDirection[] PickRandomDirections(int count)
+	{
+		ArrowDirection[] all =
+		{
+			ArrowDirection.Up,
+			ArrowDirection.Down,
+			ArrowDirection.Left,
+			ArrowDirection.Right
+		};
+
+		for (int i = all.Length - 1; i > 0; i--)
+		{
+			int j = UnityEngine.Random.Range(0, i + 1);
+
+			ArrowDirection tmp = all[i];
+			all[i] = all[j];
+			all[j] = tmp;
+		}
+
+		count = Mathf.Clamp(count, 1, all.Length);
+
+		ArrowDirection[] result = new ArrowDirection[count];
+
+		Array.Copy(all, result, count);
+
+		return result;
+	}
+
+	public void BeginBeat1(params ArrowDirection[] dangers)
+	{
+		ClearBeatState();
+
+		Phase = BeatPhase.Beat1;
+
+		AddDangers(dangers);
+	}
+
+	public void BeginBeat2(params ArrowDirection[] dangers)
+	{
+		Phase = BeatPhase.Beat2;
+
+		AddDangers(dangers);
+	}
+
+	public void BeginBeat3()
+	{
+		Phase = BeatPhase.Beat3;
+
+		beat3InputOpen = false;
+
+		coyoteRemaining = Mathf.Max(0f, coyoteTime);
+
+		if (coyoteRemaining <= 0f)
+		{
+			TriggerAttack();
+		}
+	}
+
+	public void BeginBeat3Open()
+	{
+		Phase = BeatPhase.Beat3;
+
+		beat3InputOpen = true;
+	}
+	public void BeginBeat4()
+	{
+		Phase = BeatPhase.Beat4;
+
+		beat3InputOpen = false;
+
+		coyoteRemaining = Mathf.Max(0f, coyoteTime);
+
+		if (coyoteRemaining <= 0f)
+		{
+			TriggerAttack();
+		}
+	}
+
+	private void SwapOneDanger()
+	{
+		if (dangerDirections.Count == 0) return;
+
+		var dangerList = new List<ArrowDirection>(dangerDirections);
+		var safeList = new List<ArrowDirection>();
+
+		foreach (ArrowDirection dir in new[]
+		{
+			ArrowDirection.Up,
+			ArrowDirection.Down,
+			ArrowDirection.Left,
+			ArrowDirection.Right
+		})
+		{
+			if (!dangerDirections.Contains(dir))
+			{
+				safeList.Add(dir);
+			}
+		}
+
+		if (safeList.Count == 0) return;
+
+		ArrowDirection from =
+			dangerList[UnityEngine.Random.Range(0, dangerList.Count)];
+
+		ArrowDirection to =
+			safeList[UnityEngine.Random.Range(0, safeList.Count)];
+
+		RemoveDanger(from);
+		AddDangers(new[] { to });
+	}
+
+	private void RemoveDanger(ArrowDirection dir)
+	{
+		if (!dangerDirections.Remove(dir)) return;
+
+		Slot slot = slots[(int)dir];
+
+		if (slot == null) return;
+
+		slot.isDanger = false;
+		slot.jitter = Vector2.zero;
+
+		slot.overlayImage.enabled = false;
+
+		SetEffectActive(slot.dangerEffectObject, false);
+	}
+
+	public void SelectDirection(ArrowDirection direction)
+	{
+		if (!IsInputOpen)
+		{
+			Debug.Log("[DIC] 入力受付外のため無視: Phase=" + Phase);
+			return;
+		}
+
+		if (selectedDirection.HasValue &&
+			selectedDirection.Value == direction)
+		{
+			return;
+		}
+
+		if (selectedDirection.HasValue)
+		{
+			SetSelected(selectedDirection.Value, false);
+		}
+
+		selectedDirection = direction;
+		Debug.Log("[DIC] 選択: " + direction + " / brighten=" + selectedBrighten);
+
+		SetSelected(direction, true);
+
+
+		Slot slot = slots[(int)direction];
+
+		if (slot != null)
+		{
+			StartPunch(
+				slot,
+				selectPunchScale,
+				1f,
+				selectPunchDuration
+			);
+		}
+	}
+
+	public void ResetBeat()
+	{
+		ClearBeatState();
+
+		Phase = BeatPhase.Idle;
+	}
+
+	public bool IsInputOpen
+	{
+		get
+		{
+			switch (Phase)
+			{
+				case BeatPhase.Beat1:
+				case BeatPhase.Beat2:
+					return true;
+
+				case BeatPhase.Beat3:
+					return beat3InputOpen || coyoteRemaining > 0f;
+
+				case BeatPhase.Beat4:
+					return coyoteRemaining > 0f;
+
+				default:
+					return false;
+			}
+		}
+	}
+
+	private void AddDangers(ArrowDirection[] dangers)
+	{
+		if (dangers == null) return;
+
+		foreach (ArrowDirection dir in dangers)
+		{
+			if (!dangerDirections.Add(dir))
+				continue;
+
+			Slot slot = slots[(int)dir];
+
+			if (slot == null) continue;
+
+			slot.isDanger = true;
+			slot.dangerColor = PickDangerColor();
+
+			if (slot.material == null)
+			{
+				slot.overlayImage.sprite =
+					glitchSprite != null
+					? glitchSprite
+					: slot.defaultSprite;
+
+				slot.overlayImage.color = slot.dangerColor;
+				slot.overlayImage.enabled = true;
+			}
+
+			SetEffectActive(
+				slot.dangerEffectObject,
+				true
+			);
+		}
+	}
+
+	private void UpdateCoyoteTime(float dt)
+	{
+		if (Phase != BeatPhase.Beat3 && Phase != BeatPhase.Beat4)
+			return;
+
+		if (Phase == BeatPhase.Beat3 && beat3InputOpen)
+			return;
+
+		coyoteRemaining -= dt;
+
+		if (coyoteRemaining <= 0f)
+		{
+			coyoteRemaining = 0f;
+
+			TriggerAttack();
+		}
+	}
+
+	private void TriggerAttack()
+	{
+		Phase = BeatPhase.Attack;
+
+		beat3InputOpen = false;
+
+		foreach (ArrowDirection dir in dangerDirections)
+		{
+			Slot slot = slots[(int)dir];
+
+			if (slot == null) continue;
+
+			StartPunch(
+				slot,
+				impactPunchScale,
+				impactFinalScale,
+				impactPunchDuration
+			);
+		}
+
+		bool selectedDanger =
+			selectedDirection.HasValue &&
+			dangerDirections.Contains(selectedDirection.Value);
+
+		pendingHit = selectedDirection.HasValue
+			? selectedDanger
+			: noSelectionIsHit;
+
+		waitingAttackFinish = true;
+
+		if (dangerDirections.Count == 0)
+		{
+			waitingAttackFinish = false;
+
+			if (pendingHit)
+			{
+				StartPlayerHitFlash();
+
+				onHit?.Invoke();
+				OnHit?.Invoke();
+			}
+			else
+			{
+				onAvoid?.Invoke();
+				OnAvoid?.Invoke();
+			}
+
+			if (battleManager != null && notifyBattleManager)
+			{
+				battleManager.OnEnemyAttackFinished();
+			}
+		}
+	}
+
+	private void ClearBeatState()
+	{
+		dangerDirections.Clear();
+
+		selectedDirection = null;
+
+		coyoteRemaining = 0f;
+
+		beat3InputOpen = false;
+
+		waitingAttackFinish = false;
+
+		for (int i = 0; i < slots.Length; i++)
+		{
+			Slot slot = slots[i];
+
+			if (slot == null) continue;
+
+			slot.isDanger = false;
+			slot.isSelected = false;
+			slot.jitter = Vector2.zero;
+
+			slot.punching = false;
+			slot.scale = 1f;
+			slot.restScale = 1f;
+
+			slot.image.sprite = slot.defaultSprite;
+			slot.image.color = slot.defaultColor;
+
+			// シェーダー方式の状態をリセット
+			if (slot.material != null)
+			{
+				slot.material.SetFloat(DangerId, 0f);
+				slot.material.SetFloat(SelectedId, 0f);
+			}
+
+			// 赤色表示用の複製画像を非表示
+			slot.overlayImage.enabled = false;
+			slot.overlayImage.sprite = slot.defaultSprite;
+			slot.overlayImage.color = Color.white;
+
+			// 赤色・青色エフェクトを非表示
+			SetEffectActive(
+				slot.dangerEffectObject,
+				false
+			);
+
+			SetEffectActive(
+				slot.selectedEffectObject,
+				false
+			);
+
+			// 枠線を非表示
+			slot.outline.enabled = false;
+
+			slot.rect.localScale = slot.defaultScale;
+
+			if (hasStarted)
+			{
+				slot.rect.anchoredPosition = slot.basePos;
+			}
+		}
+	}
+
+	private void SetSelected(ArrowDirection dir, bool selected)
+	{
+		Slot slot = slots[(int)dir];
+
+		if (slot == null)
+		{
+			Debug.LogWarning("[DIC] Slotが未作成です: " + dir);
+			return;
+		}
+
+		slot.isSelected = selected;
+
+		// 従来方式のときだけOutlineで枠線を表示
+		if (slot.material == null)
+		{
+			slot.outline.effectDistance =
+				new Vector2(frameThickness, frameThickness);
+			slot.outline.effectColor = frameColorA;
+			slot.outline.enabled = selected;
+		}
+
+		// 青色エフェクトの表示・非表示
+		SetEffectActive(
+			slot.selectedEffectObject,
+			selected
+		);
+
+		if (!selected)
+		{
+			slot.jitter = Vector2.zero;
+		}
+	}
+
+	private void UpdateVisual(Slot slot, bool reroll)
+	{
+		// ---------- シェーダー方式 ----------
+		if (slot.material != null)
+		{
+			// 小刻みな震えはC#側で位置をずらす
+			if (slot.isDanger && reroll)
+			{
+				slot.jitter = new Vector2(
+					UnityEngine.Random.Range(-jitterAmount, jitterAmount),
+					UnityEngine.Random.Range(-jitterAmount, jitterAmount)
+				);
+			}
+
+			slot.material.SetFloat(DangerId, slot.isDanger ? 1f : 0f);
+			slot.material.SetFloat(SelectedId, slot.isSelected ? 1f : 0f);
+			slot.material.SetFloat(BrightenId, selectedBrighten);
+			slot.material.SetColor(FrameColorAId, frameColorA);
+			slot.material.SetColor(FrameColorBId, frameColorB);
+
+			slot.overlayImage.enabled = false;
+
+			return;
+		}
+
+		if (slot.isSelected)
+		{
+			Color bright = Color.Lerp(
+				slot.defaultColor,
+				Color.white,
+				selectedBrighten
+			);
+
+			bright.a = slot.defaultColor.a;
+
+			slot.image.color = bright;
+		}
+		else
+		{
+			slot.image.color = slot.defaultColor;
+		}
+
+		if (slot.isDanger)
+		{
+			if (reroll)
+			{
+				slot.dangerColor = PickDangerColor();
+
+				slot.jitter = new Vector2(
+					UnityEngine.Random.Range(-jitterAmount, jitterAmount),
+					UnityEngine.Random.Range(-jitterAmount, jitterAmount)
+				);
+			}
+
+			slot.overlayImage.color = slot.dangerColor;
+			slot.overlayImage.enabled = true;
+		}
+		else
+		{
+			slot.overlayImage.enabled = false;
+		}
+
+		if (slot.isSelected)
+		{
+			float k = Mathf.PingPong(
+				Time.time * frameBlinkSpeed,
+				1f
+			);
+
+			slot.outline.effectDistance =
+				new Vector2(frameThickness, frameThickness);
+
+			slot.outline.effectColor =
+				Color.Lerp(frameColorA, frameColorB, k);
+		}
+	}
+
+	private Color PickDangerColor()
+	{
+		if (dangerColors == null || dangerColors.Length == 0)
+			return Color.red;
+
+		return dangerColors[
+			UnityEngine.Random.Range(0, dangerColors.Length)
+		];
+	}
+
+
+	private void StartPunch(
+		Slot slot,
+		float peak,
+		float endScale,
+		float duration)
+	{
+		slot.punching = true;
+		slot.punchTimer = 0f;
+		slot.punchPeak = peak;
+		slot.punchEnd = endScale;
+		slot.punchDuration = Mathf.Max(0.01f, duration);
+	}
+
+	private void UpdateScale(Slot slot, float dt)
+	{
+		if (slot.punching)
+		{
+			slot.punchTimer += dt;
+
+			float t = Mathf.Clamp01(
+				slot.punchTimer / slot.punchDuration
+			);
+
+			const float peakTime = 0.3f;
+
+			if (t < peakTime)
+			{
+				float k = t / peakTime;
+
+				k = 1f - (1f - k) * (1f - k);
+
+				slot.scale = Mathf.Lerp(
+					slot.restScale,
+					slot.punchPeak,
+					k
+				);
+			}
+			else
+			{
+				float k = (t - peakTime) / (1f - peakTime);
+
+				slot.scale = Mathf.Lerp(
+					slot.punchPeak,
+					slot.punchEnd,
+					Mathf.SmoothStep(0f, 1f, k)
+				);
+			}
+
+			if (t >= 1f)
+			{
+				slot.punching = false;
+
+				slot.restScale = slot.punchEnd;
+
+				slot.scale = slot.punchEnd;
+			}
+		}
+
+		if (slot.punching || slot.scale != 1f)
+		{
+			slot.rect.localScale =
+				slot.defaultScale * slot.scale;
+		}
+	}
+
+	// ------------------------------------------------------------
+	// 入力
+	// ------------------------------------------------------------
+	private void HandleKeyboardInput()
+	{
 #if ENABLE_LEGACY_INPUT_MANAGER
-        if (Input.GetKeyDown(KeyCode.UpArrow) ||
-            Input.GetKeyDown(KeyCode.W))
-        {
-            SelectDirection(ArrowDirection.Up);
-        }
-        else if (Input.GetKeyDown(KeyCode.DownArrow) ||
-                 Input.GetKeyDown(KeyCode.S))
-        {
-            SelectDirection(ArrowDirection.Down);
-        }
-        else if (Input.GetKeyDown(KeyCode.LeftArrow) ||
-                 Input.GetKeyDown(KeyCode.A))
-        {
-            SelectDirection(ArrowDirection.Left);
-        }
-        else if (Input.GetKeyDown(KeyCode.RightArrow) ||
-                 Input.GetKeyDown(KeyCode.D))
-        {
-            SelectDirection(ArrowDirection.Right);
-        }
+		if (Input.GetKeyDown(KeyCode.UpArrow) ||
+			Input.GetKeyDown(KeyCode.W))
+		{
+			SelectDirection(ArrowDirection.Up);
+		}
+		else if (Input.GetKeyDown(KeyCode.DownArrow) ||
+				 Input.GetKeyDown(KeyCode.S))
+		{
+			SelectDirection(ArrowDirection.Down);
+		}
+		else if (Input.GetKeyDown(KeyCode.LeftArrow) ||
+				 Input.GetKeyDown(KeyCode.A))
+		{
+			SelectDirection(ArrowDirection.Left);
+		}
+		else if (Input.GetKeyDown(KeyCode.RightArrow) ||
+				 Input.GetKeyDown(KeyCode.D))
+		{
+			SelectDirection(ArrowDirection.Right);
+		}
 #endif
-    }
-
-    // ------------------------------------------------------------
-    // Player取得
-    // ------------------------------------------------------------
-    private void FindPlayer()
-    {
-        GameObject playerObject =
-            GameObject.FindGameObjectWithTag(playerTag);
-
-        if (playerObject != null)
-        {
-            player = playerObject.transform;
-        }
-        else
-        {
-            Debug.LogWarning(
-                "TagがPlayerのオブジェクトが見つかりません。"
-            );
-        }
-    }
-
-    // ------------------------------------------------------------
-    // Player座標をCanvas座標へ変換
-    // ------------------------------------------------------------
-    private bool GetPlayerCanvasPosition(
-        out Vector2 canvasPosition)
-    {
-        canvasPosition = Vector2.zero;
-
-        if (player == null)
-        {
-            FindPlayer();
-        }
-
-        if (player == null || canvasRect == null)
-            return false;
-
-        Camera worldCamera = Camera.main;
-
-        if (worldCamera == null)
-        {
-            Debug.LogWarning("Camera.main が見つかりません。");
-            return false;
-        }
-
-        Camera uiCamera = null;
-
-        if (targetCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
-        {
-            uiCamera = targetCanvas.worldCamera;
-
-            if (uiCamera == null)
-            {
-                uiCamera = worldCamera;
-            }
-        }
-
-        Vector3 screenPosition =
-            RectTransformUtility.WorldToScreenPoint(
-                worldCamera,
-                player.position
-            );
-
-        return RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            canvasRect,
-            screenPosition,
-            uiCamera,
-            out canvasPosition
-        );
-    }
-
-    // ------------------------------------------------------------
-    // 4方向画像の開始
-    // ------------------------------------------------------------
-    public void StartDirectionImages()
-    {
-        if (hasStarted)
-            return;
-
-        if (!GetPlayerCanvasPosition(out Vector2 centerPosition))
-        {
-            Debug.LogWarning(
-                "PlayerまたはCanvasの取得に失敗しました。"
-            );
-
-            return;
-        }
-
-        SetInitialPositions(centerPosition);
-
-        SetImagesActive(true);
-
-        timer = 0f;
-
-        isMoving = true;
-
-        hasStarted = true;
-
-        Debug.Log("4方向の画像演出を開始しました。");
-    }
-
-    // ------------------------------------------------------------
-    // 広がり移動
-    // ------------------------------------------------------------
-    private void UpdateSpreadMove(float dt)
-    {
-        if (!isMoving)
-            return;
-
-        timer += dt;
-
-        float t = moveDuration <= 0f
-            ? 1f
-            : Mathf.Clamp01(timer / moveDuration);
-
-        float smoothT = Mathf.SmoothStep(0f, 1f, t);
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            Slot slot = slots[i];
-
-            if (slot == null) continue;
-
-            slot.basePos = Vector2.Lerp(
-                slot.startPos,
-                slot.endPos,
-                smoothT
-            );
-        }
-
-        if (t >= 1f)
-        {
-            isMoving = false;
-
-            Debug.Log("4方向の画像の移動が完了しました。");
-        }
-    }
-
-    private void SetInitialPositions(Vector2 centerPosition)
-    {
-        SetSlotPositions(
-            ArrowDirection.Up,
-            centerPosition,
-            Vector2.up
-        );
-
-        SetSlotPositions(
-            ArrowDirection.Down,
-            centerPosition,
-            Vector2.down
-        );
+	}
+
+	// ------------------------------------------------------------
+	// Player取得
+	// ------------------------------------------------------------
+	private void FindPlayer()
+	{
+		GameObject playerObject =
+			GameObject.FindGameObjectWithTag(playerTag);
+
+		if (playerObject != null)
+		{
+			player = playerObject.transform;
+		}
+		else
+		{
+			Debug.LogWarning(
+				"TagがPlayerのオブジェクトが見つかりません。"
+			);
+		}
+	}
+
+	// ------------------------------------------------------------
+	// Player座標をCanvas座標へ変換
+	// ------------------------------------------------------------
+	private bool GetPlayerCanvasPosition(
+		out Vector2 canvasPosition)
+	{
+		canvasPosition = Vector2.zero;
+
+		if (player == null)
+		{
+			FindPlayer();
+		}
+
+		if (player == null || canvasRect == null)
+			return false;
+
+		Camera worldCamera = Camera.main;
+
+		if (worldCamera == null)
+		{
+			Debug.LogWarning("Camera.main が見つかりません。");
+			return false;
+		}
+
+		Camera uiCamera = null;
+
+		if (targetCanvas.renderMode != RenderMode.ScreenSpaceOverlay)
+		{
+			uiCamera = targetCanvas.worldCamera;
+
+			if (uiCamera == null)
+			{
+				uiCamera = worldCamera;
+			}
+		}
+
+		Vector3 screenPosition =
+			RectTransformUtility.WorldToScreenPoint(
+				worldCamera,
+				player.position
+			);
+
+		return RectTransformUtility.ScreenPointToLocalPointInRectangle(
+			canvasRect,
+			screenPosition,
+			uiCamera,
+			out canvasPosition
+		);
+	}
+
+	// ------------------------------------------------------------
+	// 4方向画像の開始
+	// ------------------------------------------------------------
+	public void StartDirectionImages()
+	{
+		if (hasStarted)
+			return;
+
+		if (!GetPlayerCanvasPosition(out Vector2 centerPosition))
+		{
+			Debug.LogWarning(
+				"PlayerまたはCanvasの取得に失敗しました。"
+			);
+
+			return;
+		}
+
+		SetInitialPositions(centerPosition);
+
+		SetImagesActive(true);
+
+		timer = 0f;
+
+		isMoving = true;
+
+		hasStarted = true;
+
+		Debug.Log("4方向の画像演出を開始しました。");
+	}
+
+	// ------------------------------------------------------------
+	// 広がり移動
+	// ------------------------------------------------------------
+	private void UpdateSpreadMove(float dt)
+	{
+		if (!isMoving)
+			return;
+
+		timer += dt;
+
+		float t = moveDuration <= 0f
+			? 1f
+			: Mathf.Clamp01(timer / moveDuration);
+
+		float smoothT = Mathf.SmoothStep(0f, 1f, t);
+
+		for (int i = 0; i < slots.Length; i++)
+		{
+			Slot slot = slots[i];
+
+			if (slot == null) continue;
+
+			slot.basePos = Vector2.Lerp(
+				slot.startPos,
+				slot.endPos,
+				smoothT
+			);
+		}
+
+		if (t >= 1f)
+		{
+			isMoving = false;
+
+			Debug.Log("4方向の画像の移動が完了しました。");
+		}
+	}
+
+	private void SetInitialPositions(Vector2 centerPosition)
+	{
+		SetSlotPositions(
+			ArrowDirection.Up,
+			centerPosition,
+			Vector2.up
+		);
+
+		SetSlotPositions(
+			ArrowDirection.Down,
+			centerPosition,
+			Vector2.down
+		);
 
-        SetSlotPositions(
-            ArrowDirection.Left,
-            centerPosition,
-            Vector2.left
-        );
+		SetSlotPositions(
+			ArrowDirection.Left,
+			centerPosition,
+			Vector2.left
+		);
 
-        SetSlotPositions(
-            ArrowDirection.Right,
-            centerPosition,
-            Vector2.right
-        );
-    }
+		SetSlotPositions(
+			ArrowDirection.Right,
+			centerPosition,
+			Vector2.right
+		);
+	}
 
-    private void SetSlotPositions(
-        ArrowDirection dir,
-        Vector2 center,
-        Vector2 direction)
-    {
-        Slot slot = slots[(int)dir];
+	private void SetSlotPositions(
+		ArrowDirection dir,
+		Vector2 center,
+		Vector2 direction)
+	{
+		Slot slot = slots[(int)dir];
 
-        if (slot == null) return;
+		if (slot == null) return;
 
-        slot.startPos = center + direction * initialOffset;
+		slot.startPos = center + direction * initialOffset;
 
-        slot.endPos = slot.startPos + direction * spreadDistance;
+		slot.endPos = slot.startPos + direction * spreadDistance;
 
-        slot.basePos = slot.startPos;
+		slot.basePos = slot.startPos;
 
-        slot.rect.anchoredPosition = slot.startPos;
-    }
-
-    // ------------------------------------------------------------
-    // スロット作成・赤色表示用複製画像・エフェクト生成
-    // ------------------------------------------------------------
-    private void CreateSlot(
-        ArrowDirection dir,
-        RectTransform rect)
-    {
-        if (rect == null) return;
+		slot.rect.anchoredPosition = slot.startPos;
+	}
+
+	// ------------------------------------------------------------
+	// スロット作成・赤色表示用複製画像・エフェクト生成
+	// ------------------------------------------------------------
+	private void CreateSlot(
+		ArrowDirection dir,
+		RectTransform rect)
+	{
+		if (rect == null) return;
 
-        Image image = rect.GetComponent<Image>();
-
-        if (image == null)
-        {
-            Debug.LogWarning(
-                rect.name + " に Image コンポーネントがありません。"
-            );
+		Image image = rect.GetComponent<Image>();
+
+		if (image == null)
+		{
+			Debug.LogWarning(
+				rect.name + " に Image コンポーネントがありません。"
+			);
 
-            return;
-        }
+			return;
+		}
 
-        // 選択枠線を準備（従来方式用）
-        Outline outline = rect.GetComponent<Outline>();
-
-        if (outline == null)
-        {
-            outline = rect.gameObject.AddComponent<Outline>();
-        }
-
-        outline.effectDistance =
-            new Vector2(frameThickness, frameThickness);
-
-        outline.effectColor = frameColorA;
-
-        outline.useGraphicAlpha = false;
-
-        outline.enabled = false;
-
-        // 赤色表示用の複製画像を作成（従来方式用）
-        GameObject overlayObject = new GameObject(
-            rect.name + "_ColorOverlay",
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image)
-        );
-
-        RectTransform overlayRect =
-            overlayObject.GetComponent<RectTransform>();
-
-        overlayRect.SetParent(rect, false);
-
-        overlayRect.anchorMin = Vector2.zero;
-        overlayRect.anchorMax = Vector2.one;
-
-        overlayRect.offsetMin = Vector2.zero;
-        overlayRect.offsetMax = Vector2.zero;
-
-        overlayRect.localScale = Vector3.one;
-        overlayRect.localRotation = Quaternion.identity;
-        overlayRect.localPosition = Vector3.zero;
-
-        Image overlayImage =
-            overlayObject.GetComponent<Image>();
-
-        overlayImage.sprite = image.sprite;
-        overlayImage.color = Color.white;
-
-        overlayImage.type = image.type;
-        overlayImage.preserveAspect = image.preserveAspect;
-
-        overlayImage.raycastTarget = false;
-        overlayImage.maskable = image.maskable;
-
-        // ※マテリアルの複製より前に元のマテリアルをコピーする
-        overlayImage.material = image.material;
-
-        overlayImage.enabled = false;
-
-        // シェーダー方式：方向ごとにマテリアルを複製して差し替える
-        Material slotMaterial = null;
-
-        if (directionMaterial != null)
-        {
-            slotMaterial = new Material(directionMaterial);
-            image.material = slotMaterial;
-        }
-
-        // 赤色の危険エフェクトを生成
-        GameObject dangerEffect = CreateEffect(
-            dangerEffectPrefab,
-            rect,
-            rect.name + "_DangerEffect"
-        );
-
-        // 青色の選択エフェクトを生成
-        GameObject selectedEffect = CreateEffect(
-            selectedEffectPrefab,
-            rect,
-            rect.name + "_SelectedEffect"
-        );
-
-        slots[(int)dir] = new Slot
-        {
-            rect = rect,
-            image = image,
-            overlayImage = overlayImage,
-
-            material = slotMaterial,
-
-            dangerEffectObject = dangerEffect,
-            selectedEffectObject = selectedEffect,
-
-            outline = outline,
-
-            defaultSprite = image.sprite,
-            defaultColor = image.color,
-            defaultScale = rect.localScale
-        };
-    }
-
-    // ------------------------------------------------------------
-    // 画像の表示切り替え
-    // ------------------------------------------------------------
-    private void SetImagesActive(bool active)
-    {
-        if (upImage != null)
-            upImage.gameObject.SetActive(active);
-
-        if (downImage != null)
-            downImage.gameObject.SetActive(active);
-
-        if (leftImage != null)
-            leftImage.gameObject.SetActive(active);
-
-        if (rightImage != null)
-            rightImage.gameObject.SetActive(active);
-    }
+		// 選択枠線を準備（従来方式用）
+		Outline outline = rect.GetComponent<Outline>();
+
+		if (outline == null)
+		{
+			outline = rect.gameObject.AddComponent<Outline>();
+		}
+
+		outline.effectDistance =
+			new Vector2(frameThickness, frameThickness);
+
+		outline.effectColor = frameColorA;
+
+		outline.useGraphicAlpha = false;
+
+		outline.enabled = false;
+
+		// 赤色表示用の複製画像を作成（従来方式用）
+		GameObject overlayObject = new GameObject(
+			rect.name + "_ColorOverlay",
+			typeof(RectTransform),
+			typeof(CanvasRenderer),
+			typeof(Image)
+		);
+
+		RectTransform overlayRect =
+			overlayObject.GetComponent<RectTransform>();
+
+		overlayRect.SetParent(rect, false);
+
+		overlayRect.anchorMin = Vector2.zero;
+		overlayRect.anchorMax = Vector2.one;
+
+		overlayRect.offsetMin = Vector2.zero;
+		overlayRect.offsetMax = Vector2.zero;
+
+		overlayRect.localScale = Vector3.one;
+		overlayRect.localRotation = Quaternion.identity;
+		overlayRect.localPosition = Vector3.zero;
+
+		Image overlayImage =
+			overlayObject.GetComponent<Image>();
+
+		overlayImage.sprite = image.sprite;
+		overlayImage.color = Color.white;
+
+		overlayImage.type = image.type;
+		overlayImage.preserveAspect = image.preserveAspect;
+
+		overlayImage.raycastTarget = false;
+		overlayImage.maskable = image.maskable;
+
+		// ※マテリアルの複製より前に元のマテリアルをコピーする
+		overlayImage.material = image.material;
+
+		overlayImage.enabled = false;
+
+		// シェーダー方式：方向ごとにマテリアルを複製して差し替える
+		Material slotMaterial = null;
+
+		if (directionMaterial != null)
+		{
+			slotMaterial = new Material(directionMaterial);
+			image.material = slotMaterial;
+		}
+
+		// 赤色の危険エフェクトを生成
+		GameObject dangerEffect = CreateEffect(
+			dangerEffectPrefab,
+			rect,
+			rect.name + "_DangerEffect"
+		);
+
+		// 青色の選択エフェクトを生成
+		GameObject selectedEffect = CreateEffect(
+			selectedEffectPrefab,
+			rect,
+			rect.name + "_SelectedEffect"
+		);
+
+		slots[(int)dir] = new Slot
+		{
+			rect = rect,
+			image = image,
+			overlayImage = overlayImage,
+
+			material = slotMaterial,
+
+			dangerEffectObject = dangerEffect,
+			selectedEffectObject = selectedEffect,
+
+			outline = outline,
+
+			defaultSprite = image.sprite,
+			defaultColor = image.color,
+			defaultScale = rect.localScale
+		};
+	}
+
+	// ------------------------------------------------------------
+	// 画像の表示切り替え
+	// ------------------------------------------------------------
+	private void SetImagesActive(bool active)
+	{
+		if (upImage != null)
+			upImage.gameObject.SetActive(active);
+
+		if (downImage != null)
+			downImage.gameObject.SetActive(active);
+
+		if (leftImage != null)
+			leftImage.gameObject.SetActive(active);
+
+		if (rightImage != null)
+			rightImage.gameObject.SetActive(active);
+	}
 }

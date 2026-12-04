@@ -48,6 +48,41 @@ public class BattleManager : MonoBehaviour
     // EnemyUŒ‚I—¹‘Ò‚¿•Ï”
     private bool isEnemyAttackFinished = false;
 
+    // Œ»İUŒ‚’†‚Ì“GiUŒ‚’†‚Ì‚İ’l‚ª“ü‚éj
+    private Enemy attackingEnemy;
+
+    private void OnEnable()
+    {
+        if (directionImageController != null)
+        {
+            directionImageController.OnHit += HandleEnemyAttackHit;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (directionImageController != null)
+        {
+            directionImageController.OnHit -= HandleEnemyAttackHit;
+        }
+    }
+
+    /// <summary>
+    /// “G‚ÌUŒ‚‚ª’…’ei‰ñ”ğ¸”sj‚µ‚½‚Æ‚«‚¾‚¯ƒ_ƒ[ƒW‚ğ—^‚¦‚é
+    /// </summary>
+    private void HandleEnemyAttackHit()
+    {
+        if (attackingEnemy == null || attackingEnemy.IsDead())
+            return;
+
+        int damage = attackingEnemy.CalculateDamageToPlayer();
+
+        Debug.Log($"“G‚ÌUŒ‚‚ª–½’†FATK={attackingEnemy.Attack}, " +
+                  $"Player DEF={PlayerStats.Instance.DEF}, ƒ_ƒ[ƒW={damage}");
+
+        player.Damage(damage);
+    }
+
     private void Update()
     {
         if(!isBattle || isEndingBattle || !isTimerStarted) return;
@@ -165,19 +200,12 @@ public class BattleManager : MonoBehaviour
 
         if (battleEnemy != null && !battleEnemy.IsDead())
         {
+            attackingEnemy = battleEnemy;
+
             // Enemy‚ÌUŒ‚ˆ—
             yield return StartCoroutine(EnemyAttack());
-        }
 
-        // “G‚ÌUŒ‚Œã‚Éƒ_ƒ[ƒWŒvZ
-        if (battleEnemy != null && !battleEnemy.IsDead())
-        {
-            int damage = battleEnemy.CalculateDamageToPlayer();
-
-            Debug.Log($"“G‚ÌUŒ‚FATK={battleEnemy.Attack}, " +
-                      $"Player DEF={PlayerStats.Instance.DEF}, ƒ_ƒ[ƒW={damage}");
-
-            player.Damage(damage);
+            attackingEnemy = null;
         }
 
         // “G‚ÌUŒ‚Œã‚ÉƒvƒŒƒCƒ„[‚ª“|‚ê‚½ê‡‚àl—¶

@@ -335,13 +335,13 @@ MonoBehaviour:
   selectPunchScale: 1.5
   selectPunchDuration: 0.18
   impactPunchScale: 2.5
-  impactFinalScale: 0.7
+  impactFinalScale: 0.5
   impactPunchDuration: 0.4
   playerSpriteRenderer: {fileID: 0}
   playerHitColor: {r: 1, g: 0, b: 0, a: 1}
   playerHitFlashDuration: 0.6
   playerHitFlashSpeed: 12
-  coyoteTime: 0.4
+  coyoteTime: 0.2
   useKeyboardInput: 1
   onHit:
     m_PersistentCalls:
@@ -352,8 +352,31 @@ MonoBehaviour:
   noSelectionIsHit: 1
   battleManager: {fileID: 0}
   dangerDirectionCount: 2
-  beatInterval: 0.8
+  beatInterval: 0.5
   startWaitTimeout: 15
+  attackPattern: 0
+  randomPatternPool: 00000000010000000200000003000000
+  avoidSamePatternInRow: 1
+  wideDangerCount: 3
+  fastBeatInterval: 0.25
+  comboGap: 0.2
+  useHint: 1
+  hintDuration: 1.5
+  onHintShown:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7372040765422063501}
+        m_TargetAssemblyTypeName: EnemyHintUI, Assembly-CSharp
+        m_MethodName: ShowHintForPattern
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   hideDelayAfterAttack: 0.3
   onImagesHidden:
     m_PersistentCalls:
@@ -675,7 +698,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.039215688}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.11764706}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -708,7 +731,7 @@ MonoBehaviour:
   startWidth: 1700
   endWidth: 800
   height: 800
-  duration: 0.6
+  duration: 1.4
   pivotX: 0.4
   battleCameraController: {fileID: 0}
   sliderPercentUI: {fileID: 7933495287548577467}
@@ -1171,6 +1194,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHintUI
   hintText: {fileID: 1303550786260462210}
   animator: {fileID: 394181040519547203}
+  normalHints:
+  - "\u843D\u3061\u7740\u3044\u3066\u898B\u308D"
+  - "\u307E\u305A\u306F\u57FA\u672C\u3060"
+  - "\u76EE\u3092\u96E2\u3059\u306A"
+  - "\u3088\u304F\u898B\u3066\u3044\u308C\u3070\u5206\u304B\u308B"
+  wideHints:
+  - "\u9003\u3052\u5834\u304C\u5C11\u306A\u3044\u305E"
+  - "\u7A7A\u304D\u3092\u63A2\u305B"
+  - "\u606F\u3092\u3064\u304F\u9593\u3082\u306A\u3044\u305E"
+  - "\u5B89\u5168\u306A\u9053\u306F\u7D30\u3044\u305E"
+  feintHints:
+  - "\u76EE\u306B\u898B\u3048\u308B\u3082\u306E\u304C\u5168\u3066\u3058\u3083\u306A\u3044"
+  - "\u6700\u5F8C\u307E\u3067\u6C17\u3092\u629C\u304F\u306A"
+  - "\u305D\u306E\u5224\u65AD\u3001\u672C\u5F53\u306B\u6B63\u3057\u3044\u304B\uFF1F"
+  - "\u63FA\u3055\u3076\u308A\u306B\u60D1\u308F\u3055\u308C\u308B\u306A"
+  comboHints:
+  - "\u4E00\u606F\u3064\u304F\u306E\u306F\u307E\u3060\u65E9\u3044"
+  - "\u7D42\u308F\u308A\u3060\u3068\u601D\u3046\u306A"
+  - "\u9593\u3092\u7F6E\u304B\u305A\u306B\u6765\u308B\u305E"
+  - "\u4E8C\u5EA6\u76EE\u306B\u5099\u3048\u308D"
+  avoidSameHintInRow: 1
 --- !u!1 &3628938575087601137
 GameObject:
   m_ObjectHideFlags: 0
@@ -1236,17 +1280,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 54361c95224c0fd43a525e41bc1956af, type: 2}
+  m_sharedMaterial: {fileID: -7768446879658130342, guid: 54361c95224c0fd43a525e41bc1956af, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4283950591
+  m_fontColor: {r: 1, g: 0.89817715, b: 0.33962262, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1269,7 +1313,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 9
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1579,7 +1623,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.19607843}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.13725491}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

@@ -14,6 +14,14 @@ public class GameStatusUI : MonoBehaviour
     public TMP_Text sanValueText;
     public TMP_Text tecValueText;
 
+    [Header("ステータスゲージ")]
+    public StatusGaugeRow hpGauge;
+    public StatusGaugeRow atkGauge;
+    public StatusGaugeRow defGauge;
+    public StatusGaugeRow criGauge;
+    public StatusGaugeRow sanGauge;
+    public StatusGaugeRow tecGauge;
+
     [Header("初期ステータス")]
     [Range(0f, 100f)] public float initialHP = 50f;
     [Range(0f, 100f)] public float initialATK = 50f;
@@ -155,6 +163,24 @@ public class GameStatusUI : MonoBehaviour
                 SAN
             );
         }
+        // ステータスゲージを更新
+        if (hpGauge != null)
+            hpGauge.SetValues("HP", HP, HP);
+
+        if (atkGauge != null)
+            atkGauge.SetValues("ATK", ATK, ATK);
+
+        if (defGauge != null)
+            defGauge.SetValues("DEF", DEF, DEF);
+
+        if (criGauge != null)
+            criGauge.SetValues("CRI", CRI, CRI);
+
+        if (sanGauge != null)
+            sanGauge.SetValues("SAN", SAN, SAN);
+
+        if (tecGauge != null)
+            tecGauge.SetValues("TEC", TEC, TEC);
     }
 }
 

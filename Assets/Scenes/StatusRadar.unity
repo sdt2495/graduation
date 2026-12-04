@@ -9676,6 +9676,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 621703306}
+  - component: {fileID: 621703307}
   m_Layer: 5
   m_Name: CRI_Row
   m_TagString: Untagged
@@ -9706,6 +9707,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &621703307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 621703305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c8bae79e781004789195c4d4ccf8d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusGaugeRow
+  labelText: {fileID: 688900745}
+  gaugeFill: {fileID: 357450329}
+  valueText: {fileID: 1141155485}
+  changeText: {fileID: 393807874}
+  maxValue: 100
 --- !u!1 &632706233
 GameObject:
   m_ObjectHideFlags: 0
@@ -19528,6 +19546,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1319208004}
+  - component: {fileID: 1319208005}
   m_Layer: 5
   m_Name: ATK_Row
   m_TagString: Untagged
@@ -19558,6 +19577,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1319208005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319208003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c8bae79e781004789195c4d4ccf8d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusGaugeRow
+  labelText: {fileID: 576644459}
+  gaugeFill: {fileID: 169591149}
+  valueText: {fileID: 847505726}
+  changeText: {fileID: 609292113}
+  maxValue: 100
 --- !u!1 &1328456414
 GameObject:
   m_ObjectHideFlags: 0
@@ -21619,6 +21655,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1457999512}
+  - component: {fileID: 1457999513}
   m_Layer: 5
   m_Name: SAN_Row
   m_TagString: Untagged
@@ -21649,6 +21686,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1457999513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1457999511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c8bae79e781004789195c4d4ccf8d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusGaugeRow
+  labelText: {fileID: 884487315}
+  gaugeFill: {fileID: 1318981698}
+  valueText: {fileID: 690332619}
+  changeText: {fileID: 1215624228}
+  maxValue: 100
 --- !u!1 &1463242658
 GameObject:
   m_ObjectHideFlags: 0
@@ -21658,6 +21712,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1463242659}
+  - component: {fileID: 1463242660}
   m_Layer: 5
   m_Name: DEF_Row
   m_TagString: Untagged
@@ -21688,6 +21743,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1463242660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1463242658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c8bae79e781004789195c4d4ccf8d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusGaugeRow
+  labelText: {fileID: 23850304}
+  gaugeFill: {fileID: 437540507}
+  valueText: {fileID: 615931489}
+  changeText: {fileID: 537500286}
+  maxValue: 100
 --- !u!1 &1469623383
 GameObject:
   m_ObjectHideFlags: 0
@@ -23004,6 +23076,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1547161921}
+  - component: {fileID: 1547161922}
   m_Layer: 5
   m_Name: TEC_Row
   m_TagString: Untagged
@@ -23034,6 +23107,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1547161922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1547161920}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c8bae79e781004789195c4d4ccf8d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusGaugeRow
+  labelText: {fileID: 2107475792}
+  gaugeFill: {fileID: 1155706685}
+  valueText: {fileID: 448344824}
+  changeText: {fileID: 531685407}
+  maxValue: 100
 --- !u!1 &1554160348
 GameObject:
   m_ObjectHideFlags: 0
@@ -27795,6 +27885,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2111477063}
+  - component: {fileID: 2111477064}
   m_Layer: 5
   m_Name: HP_Row
   m_TagString: Untagged
@@ -27825,6 +27916,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2111477064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2111477062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15c8bae79e781004789195c4d4ccf8d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusGaugeRow
+  labelText: {fileID: 276665014}
+  gaugeFill: {fileID: 715102025}
+  valueText: {fileID: 2128286064}
+  changeText: {fileID: 1404880942}
+  maxValue: 100
 --- !u!1 &2123570757
 GameObject:
   m_ObjectHideFlags: 0

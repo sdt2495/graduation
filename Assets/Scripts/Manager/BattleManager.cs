@@ -389,6 +389,9 @@ public class BattleManager : MonoBehaviour
         // 戦闘終了
         EndBattle();
 
+        // 敵撃破後の進行処理
+        gameManager.ProceedAfterEnemyDefeated();
+
         // 強化シーンへ移動
         gameManager.ChangeToUpgradePhase();
     }

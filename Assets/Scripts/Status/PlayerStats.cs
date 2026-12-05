@@ -23,6 +23,10 @@ public class PlayerStats : MonoBehaviour
     public float SAN => san;
     public float TEC => tec;
 
+    [Header("SAN’á‰º‚É‚æ‚é–îˆóƒ‰ƒ“ƒ_ƒ€‰»")]
+    [SerializeField, Range(0f, 100f)] private float sanRandomLine = 30f;
+    public bool IsArrowRandomized => san <= sanRandomLine;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)

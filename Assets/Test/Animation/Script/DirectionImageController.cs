@@ -199,13 +199,16 @@ public class DirectionImageController : MonoBehaviour
 	// フェイントの拍3は入力を受け付け続ける
 	private bool beat3InputOpen;
 
-	// BattleManagerへ攻撃終了を通知するか（連続攻撃の1セット目は通知しない）
-	private bool notifyBattleManager = true;
+    // SANが低いとき true になる（BattleManagerが設定する）
+    public bool RandomizeArrowRotation { get; set; }
+
+    // BattleManagerへ攻撃終了を通知するか（連続攻撃の1セット目は通知しない）
+    private bool notifyBattleManager = true;
 
 	public BeatPhase Phase { get; private set; } = BeatPhase.Idle;
 
-	/// <summary>現在の攻撃パターン（外部から参照・設定可能）。</summary>
-	public AttackPattern CurrentPattern
+    /// <summary>現在の攻撃パターン（外部から参照・設定可能）。</summary>
+    public AttackPattern CurrentPattern
 	{
 		get => attackPattern;
 		set => attackPattern = value;
@@ -242,7 +245,9 @@ public class DirectionImageController : MonoBehaviour
 		public Color defaultColor;
 		public Vector3 defaultScale;
 
-		public Vector2 startPos;
+        public Quaternion defaultRotation;
+
+        public Vector2 startPos;
 		public Vector2 endPos;
 		public Vector2 basePos;
 		public Vector2 jitter;
@@ -721,7 +726,12 @@ public class DirectionImageController : MonoBehaviour
 	{
 		notifyBattleManager = notifyOnFinish;
 
-		ArrowDirection[] dangers = PickRandomDirections(dangerCount);
+        if (RandomizeArrowRotation)
+            ApplyRandomArrowRotations();
+        else
+            ResetArrowRotations();
+
+        ArrowDirection[] dangers = PickRandomDirections(dangerCount);
 
 		int firstCount = Mathf.CeilToInt(dangers.Length / 2f);
 
@@ -768,7 +778,9 @@ public class DirectionImageController : MonoBehaviour
 	{
 		ResetBeat();
 
-		isMoving = false;
+        ResetArrowRotations();
+
+        isMoving = false;
 		hasStarted = false;
 
 		SetImagesActive(false);
@@ -1250,7 +1262,31 @@ public class DirectionImageController : MonoBehaviour
 		}
 	}
 
-	private Color PickDangerColor()
+    // 4つの矢印を、ランダムな向き（0/90/180/270度）に回す
+    private void ApplyRandomArrowRotations()
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == null) continue;
+
+            int steps = UnityEngine.Random.Range(0, 4);
+            slots[i].rect.localRotation =
+                slots[i].defaultRotation * Quaternion.Euler(0f, 0f, 90f * steps);
+        }
+    }
+
+    // 4つの矢印を、元の向きに戻す
+    private void ResetArrowRotations()
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == null) continue;
+
+            slots[i].rect.localRotation = slots[i].defaultRotation;
+        }
+    }
+
+    private Color PickDangerColor()
 	{
 		if (dangerColors == null || dangerColors.Length == 0)
 			return Color.red;
@@ -1652,9 +1688,10 @@ public class DirectionImageController : MonoBehaviour
 
 			defaultSprite = image.sprite,
 			defaultColor = image.color,
-			defaultScale = rect.localScale
-		};
-	}
+            defaultScale = rect.localScale,
+            defaultRotation = rect.localRotation
+        };
+    }
 
 	// ------------------------------------------------------------
 	// 画像の表示切り替え

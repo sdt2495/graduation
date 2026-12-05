@@ -452,6 +452,15 @@ public class StatusTrade : MonoBehaviour
 
         if (tecValueText != null)
             tecValueText.text = "TEC  " + statusRadar.TEC.ToString("F0");
+
+        // 購入・売却後に横ゲージも更新
+        GameStatusUI gameStatusUI =
+            FindFirstObjectByType<GameStatusUI>();
+
+        if (gameStatusUI != null)
+        {
+            gameStatusUI.RefreshFromPlayerStats();
+        }
     }
 
 

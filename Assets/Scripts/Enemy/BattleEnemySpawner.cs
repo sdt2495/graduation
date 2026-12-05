@@ -29,13 +29,19 @@ public class BattleEnemySpawner : MonoBehaviour
 
     public void SpawnEnemy(EnemyData data)
     {
-        if(data == null) return;
+        if (data == null) return;
+
+        // 前の敵が残っていれば削除
+        if (battleEnemy != null)
+        {
+            Destroy(battleEnemy.gameObject);
+            battleEnemy = null;
+        }
 
         battleEnemy = Instantiate(enemyPrefab, battlePoint.position, Quaternion.identity);
 
         battleEnemy.Initialize(data);
 
-        // ダメージポップアップの表示先を設定
         battleEnemy.SetDamageCanvas(canvas);
 
         hpManager.SetEnemy(battleEnemy);
@@ -43,6 +49,17 @@ public class BattleEnemySpawner : MonoBehaviour
         battleEnemy.SetRandomCommands();
 
         player.SetEnemy(battleEnemy);
+    }
+
+    public void SpawnCurrentEnemy()
+    {
+        EnemyData data = StageManager.Instance.GetCurrentEnemyData();
+
+        if (data == null)
+            return;
+
+        SpawnEnemy(data);
+        SetBackground(data);
     }
 
     public void SetBackground(EnemyData data)

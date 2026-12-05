@@ -376,6 +376,15 @@ public class BattleManager : MonoBehaviour
         player.SetCommandInput(false);
         isTimerStarted = false;
 
+        // ƒS[ƒ‹ƒhŠl“¾
+        Enemy battleEnemy = spawner.GetBattleEnemy();
+
+        if(battleEnemy != null && MoneyManager.Instance != null)
+        {
+            int gold = battleEnemy.DropGold;
+            MoneyManager.Instance.Earn(gold);
+        }
+
         // í“¬I—¹
         EndBattle();
 

@@ -45,6 +45,17 @@ public class MenuButtonSelectEffect : MonoBehaviour,
     [SerializeField] private bool openConfigAfterEffect = false;
     [SerializeField] private TitleManager titleManager;
 
+    [Header("メッセージ背景")]
+    [SerializeField] private GameObject messagePanel;
+
+    [Header("残り時間バー")]
+    [SerializeField] private Image timerBar;
+
+    [Header("スライド設定")]
+    [SerializeField] private RectTransform slideTarget;
+    [SerializeField] private float slideDistance = 500f;
+    [SerializeField] private float slideDuration = 0.3f;
+
     private Vector3 targetScale;
 
     private bool isDecided;
@@ -311,19 +322,78 @@ public class MenuButtonSelectEffect : MonoBehaviour,
     {
         if (exitMessageText == null) return;
 
-        // 前回の消去処理を停止
         if (messageCoroutine != null)
         {
             StopCoroutine(messageCoroutine);
         }
 
-        exitMessageText.text = exitMessage;
         exitMessageText.gameObject.SetActive(true);
 
-        // 一定時間後に消す
-        messageCoroutine = StartCoroutine(
-            HideExitMessage()
-        );
+        exitMessageText.text = exitMessage;
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(true);
+        }
+
+        messageCoroutine =
+            StartCoroutine(ShowMessageSequence());
+    }
+
+    private IEnumerator ShowMessageSequence()
+    {
+        Vector2 endPos = slideTarget.anchoredPosition;
+
+        Vector2 startPos =
+            endPos + Vector2.right * slideDistance;
+
+        slideTarget.anchoredPosition = startPos;
+
+        float elapsed = 0f;
+
+        while (elapsed < slideDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+
+            float t = Mathf.Clamp01(
+                elapsed / slideDuration);
+
+            t = Mathf.SmoothStep(0f, 1f, t);
+
+            slideTarget.anchoredPosition =
+                Vector2.Lerp(startPos, endPos, t);
+
+            yield return null;
+        }
+
+        slideTarget.anchoredPosition = endPos;
+
+        elapsed = 0f;
+
+        while (elapsed < messageDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+
+            if (timerBar != null)
+            {
+                timerBar.fillAmount =
+                    1f - (elapsed / messageDuration);
+            }
+
+            yield return null;
+        }
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(false);
+        }
+
+        if (timerBar != null)
+        {
+            timerBar.fillAmount = 1f;
+        }
+
+        messageCoroutine = null;
     }
 
     // メッセージを一定時間後に消す
@@ -373,6 +443,16 @@ public class MenuButtonSelectEffect : MonoBehaviour,
         if (exitMessageText != null)
         {
             exitMessageText.gameObject.SetActive(false);
+        }
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(false);
+        }
+
+        if (timerBar != null)
+        {
+            timerBar.fillAmount = 1f;
         }
     }
 

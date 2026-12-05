@@ -182,6 +182,20 @@ public class GameStatusUI : MonoBehaviour
         if (tecGauge != null)
             tecGauge.SetValues("TEC", TEC, TEC);
     }
+    public void RefreshFromPlayerStats()
+    {
+        if (PlayerStats.Instance == null)
+            return;
+
+        SetStatus(
+            PlayerStats.Instance.HP,
+            PlayerStats.Instance.ATK,
+            PlayerStats.Instance.DEF,
+            PlayerStats.Instance.CRI,
+            PlayerStats.Instance.TEC,
+            PlayerStats.Instance.SAN
+        );
+    }
 }
 
 

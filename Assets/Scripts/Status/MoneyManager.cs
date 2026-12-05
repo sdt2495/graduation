@@ -1,4 +1,4 @@
-
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
@@ -80,8 +80,9 @@ public class MoneyManager : MonoBehaviour
         if (price <= 0)
             return;
 
-        Money = (int)Mathf.Min(
-            int.MaxValue, (long)Money + price);
+        long newMoney = (long)Money + price;
+
+        Money = (int)Math.Min((long)int.MaxValue, newMoney);
 
         UpdateMoneyUI();
     }

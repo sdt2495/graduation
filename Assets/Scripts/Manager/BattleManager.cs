@@ -153,6 +153,8 @@ public class BattleManager : MonoBehaviour
         // 4方向の攻撃演出を開始し、終了通知(OnEnemyAttackFinished)が来るまで待つ
         if (directionImageController != null)
         {
+            directionImageController.RandomizeArrowRotation =
+    PlayerStats.Instance != null && PlayerStats.Instance.IsArrowRandomized;
             directionImageController.StartEnemyAttack();
 
             while (!isEnemyAttackFinished)
@@ -382,11 +384,15 @@ public class BattleManager : MonoBehaviour
         if(battleEnemy != null && MoneyManager.Instance != null)
         {
             int gold = battleEnemy.DropGold;
+
             MoneyManager.Instance.Earn(gold);
         }
 
         // 戦闘終了
         EndBattle();
+
+        // 敵撃破後の進行処理
+        gameManager.ProceedAfterEnemyDefeated();
 
         // 強化シーンへ移動
         gameManager.ChangeToUpgradePhase();

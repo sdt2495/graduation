@@ -15,5 +15,6 @@ MonoBehaviour:
   maxHP: 150
   attack: 30
   defense: 20
+  dropGold: 10
   enemySprite: {fileID: 21300000, guid: 92e001c6db83ea94e836490afec724a7, type: 3}
-  backgroundSprite: {fileID: 21300000, guid: e451fad2f5ce81849a0e3de88a9c4b9f, type: 3}
+  backgroundSprite: {fileID: 21300000, guid: 050cdfcd88302894fb8b18e9cc825bc7, type: 3}

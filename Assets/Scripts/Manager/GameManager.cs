@@ -26,6 +26,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private BattaleCommandManager commandManager;
     [SerializeField] private BattleManager battleManager;
 
+    [Header("UI表示管理")]
+    [SerializeField] private GameObject commandUIRoot;
+    [SerializeField] private GameObject hpUIRoot;
+    [SerializeField] private GameObject comboUIRoot;
+
     private GamePhase currentPhase;
 
     public void Start()
@@ -50,6 +55,18 @@ public class GameManager : MonoBehaviour
         if (stageManager == null)
         {
             Debug.LogError("StageManagerが見つかりません。");
+            return;
+        }
+
+        // GameFlowManagerの参照を取得
+        if (gameFlowManager == null)
+        {
+            gameFlowManager = GameFlowManager.Instance;
+        }
+
+        if (gameFlowManager == null)
+        {
+            Debug.LogError("GameFlowManagerが見つかりません。");
             return;
         }
 
@@ -90,6 +107,13 @@ public class GameManager : MonoBehaviour
     {
         currentPhase = nextphase;
 
+        // 戦闘準備・戦闘中だけUIを表示
+        bool showBattleUI =
+            currentPhase == GamePhase.BattlePreparation ||
+            currentPhase == GamePhase.Battle;
+
+        SetBattleUIVisible(showBattleUI);
+
         switch (currentPhase)
         {
             case GamePhase.Dialogue:
@@ -122,24 +146,30 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("会話パート開始");
 
-        //string dialogueName = stageManager.GetCurrentDialogue();
+        // 現在のステージに設定されているCSV名を取得
+        string dialogueName = stageManager.GetCurrentDialogue();
 
-        //if (string.IsNullOrEmpty(dialogueName))
-        //{
-        //    Debug.LogError("会話CSV名が設定されていません。");
-        //    return;
-        //}
+        if (string.IsNullOrEmpty(dialogueName))
+        {
+            Debug.LogError("会話CSV名が設定されていません。");
+            return;
+        }
 
-        //if (gameFlowManager == null)
-        //{
-        //    Debug.LogError("GameFlowManagerが設定されていません。");
-        //    return;
-        //}
+        // GameFlowManagerが存在するか確認
+        if (gameFlowManager == null)
+        {
+            Debug.LogError("GameFlowManagerが設定されていません。");
+            return;
+        }
 
-        //gameFlowManager.PlayConversation(dialogueName, () =>
-        //{
-        //    ChangePhase(GamePhase.BattlePreparation);
-        //});
+        // 会話を再生
+        gameFlowManager.PlayConversation(dialogueName, () =>
+        {
+            Debug.Log("会話が終了しました！");
+
+            // 会話終了後に戦闘準備へ移行
+            ChangePhase(GamePhase.BattlePreparation);
+        });
     }
 
     private void StartBattlePreparation()
@@ -152,8 +182,8 @@ public class GameManager : MonoBehaviour
         if (enemyData == null)
             return;
 
-        // 敵を生成
-        enemySpawner.SpawnEnemy(enemyData);
+        // 現在の敵を生成
+        enemySpawner.SpawnCurrentEnemy();
 
         // コマンド選択画面を表示
         commandManager.ShowBattleCommandSelection();
@@ -236,5 +266,51 @@ public class GameManager : MonoBehaviour
 
         // 次のステージが存在する場合は強化シーンへ
         ChangePhase(GamePhase.Upgrade);
+    }
+
+    // ステージ内に次の敵がいるか
+    public bool HasNextEnemy()
+    {
+        return stageManager.HasNextEnemy();
+    }
+
+    // 敵撃破後の進行処理
+    public void ProceedAfterEnemyDefeated()
+    {
+        // 次の敵がいる場合
+        if (HasNextEnemy())
+        {
+            if (!NextEnemy())
+                return;
+
+            // 次の敵の戦闘準備へ
+            ChangePhase(GamePhase.BattlePreparation);
+            return;
+        }
+
+        // 次の敵がいない場合は強化フェーズへ
+        ChangeToUpgradePhase();
+    }
+
+    // 次の敵へ進む
+    public bool NextEnemy()
+    {
+        return stageManager.NextEnemy();
+    }
+
+    /// <summary>
+    /// 各UIの表示・非表示
+    /// </summary>
+    /// <param name="isVisible"></param>
+    private void SetBattleUIVisible(bool isVisible)
+    {
+        if (commandUIRoot != null)
+            commandUIRoot.SetActive(isVisible);
+
+        if (hpUIRoot != null)
+            hpUIRoot.SetActive(isVisible);
+
+        if (comboUIRoot != null)
+            comboUIRoot.SetActive(isVisible);
     }
 }

@@ -382,6 +382,7 @@ public class BattleManager : MonoBehaviour
         if(battleEnemy != null && MoneyManager.Instance != null)
         {
             int gold = battleEnemy.DropGold;
+
             MoneyManager.Instance.Earn(gold);
         }
 

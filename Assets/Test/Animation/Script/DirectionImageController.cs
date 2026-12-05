@@ -202,6 +202,12 @@ public class DirectionImageController : MonoBehaviour
     // SANが低いとき true になる（BattleManagerが設定する）
     public bool RandomizeArrowRotation { get; set; }
 
+    // 各スロットが、見た目上どの向きになっているか（スロット番号 → 見た目の向き）
+    private ArrowDirection[] displayedDirection =
+    {
+        ArrowDirection.Up, ArrowDirection.Down, ArrowDirection.Left, ArrowDirection.Right
+    };
+
     // BattleManagerへ攻撃終了を通知するか（連続攻撃の1セット目は通知しない）
     private bool notifyBattleManager = true;
 
@@ -917,7 +923,17 @@ public class DirectionImageController : MonoBehaviour
 
 	public void SelectDirection(ArrowDirection direction)
 	{
-		if (!IsInputOpen)
+        // 押された向き → 見た目がその向きになっているスロットに変換
+        for (int i = 0; i < displayedDirection.Length; i++)
+        {
+            if (displayedDirection[i] == direction)
+            {
+                direction = (ArrowDirection)i;
+                break;
+            }
+        }
+
+        if (!IsInputOpen)
 		{
 			Debug.Log("[DIC] 入力受付外のため無視: Phase=" + Phase);
 			return;
@@ -1262,16 +1278,41 @@ public class DirectionImageController : MonoBehaviour
 		}
 	}
 
-    // 4つの矢印を、ランダムな向き（0/90/180/270度）に回す
+    // ------------------------------------------------------------
+    // SAN低下時：矢印の見た目の向きをランダムにする
+    // ------------------------------------------------------------
+
+    // 4つの矢印に、見た目の向き（上・下・左・右）を重複なしで割り当てる
     private void ApplyRandomArrowRotations()
     {
+        // 見た目の向きをシャッフル（0:上 1:下 2:左 3:右）
+        int[] shown = { 0, 1, 2, 3 };
+
+        for (int i = shown.Length - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            int tmp = shown[i];
+            shown[i] = shown[j];
+            shown[j] = tmp;
+        }
+
+        // enum(上,下,左,右) → 反時計回りの番号(上=0, 左=1, 下=2, 右=3)
+        int[] ccwIndex = { 0, 2, 1, 3 };
+
         for (int i = 0; i < slots.Length; i++)
         {
             if (slots[i] == null) continue;
 
-            int steps = UnityEngine.Random.Range(0, 4);
+            int originalCcw = ccwIndex[i];      // 元の絵の向き
+            int targetCcw = ccwIndex[shown[i]]; // 見せたい向き
+
+            int steps = (targetCcw - originalCcw + 4) % 4;
+
             slots[i].rect.localRotation =
                 slots[i].defaultRotation * Quaternion.Euler(0f, 0f, 90f * steps);
+
+            // 見た目の向きを記録（SelectDirection の変換で使う）
+            displayedDirection[i] = (ArrowDirection)shown[i];
         }
     }
 
@@ -1283,21 +1324,21 @@ public class DirectionImageController : MonoBehaviour
             if (slots[i] == null) continue;
 
             slots[i].rect.localRotation = slots[i].defaultRotation;
+            displayedDirection[i] = (ArrowDirection)i;
         }
     }
 
     private Color PickDangerColor()
-	{
-		if (dangerColors == null || dangerColors.Length == 0)
-			return Color.red;
+    {
+        if (dangerColors == null || dangerColors.Length == 0)
+            return Color.red;
 
-		return dangerColors[
-			UnityEngine.Random.Range(0, dangerColors.Length)
-		];
-	}
+        return dangerColors[
+            UnityEngine.Random.Range(0, dangerColors.Length)
+        ];
+    }
 
-
-	private void StartPunch(
+    private void StartPunch(
 		Slot slot,
 		float peak,
 		float endScale,

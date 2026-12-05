@@ -82,6 +82,12 @@ public class StageManager : MonoBehaviour
         return currentEnemyIndex + 1;
     }
 
+    // Œ»İ‚Ì“G‚ğŠÜ‚ß‚½c‚è“G”‚ğæ“¾
+    public int GetRemainingEnemyCount()
+    {
+        return GetCurrentEnemyCount() - currentEnemyIndex;
+    }
+
     // Ÿ‚Ì“G‚ª‘¶İ‚·‚é‚©
     public bool HasNextEnemy()
     {

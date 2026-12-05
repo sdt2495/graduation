@@ -14,17 +14,52 @@ public class StatusGaugeRow : MonoBehaviour
     [Header("ゲージ設定")]
     public float maxValue = 100f;
 
-    /// <summary>
-    /// 現在値と比較用の値を表示する
-    /// </summary>
+    private RectTransform fillRect;
+    private RectTransform backgroundRect;
+
+    private void Awake()
+    {
+        if (gaugeFill != null)
+        {
+            fillRect = gaugeFill.rectTransform;
+
+            if (gaugeFill.transform.parent != null)
+                backgroundRect = gaugeFill.transform.parent
+                    .GetComponent<RectTransform>();
+        }
+    }
+
     public void SetValues(string statName, float current, float preview)
     {
         if (labelText != null)
             labelText.text = statName;
 
+        // 値に応じてゲージの横幅を変更
         if (gaugeFill != null)
-            gaugeFill.fillAmount =
-                Mathf.Clamp01(current / Mathf.Max(1f, maxValue));
+        {
+            if (fillRect == null)
+                fillRect = gaugeFill.rectTransform;
+
+            if (backgroundRect == null && gaugeFill.transform.parent != null)
+                backgroundRect = gaugeFill.transform.parent
+                    .GetComponent<RectTransform>();
+
+            if (backgroundRect != null)
+            {
+                float ratio = Mathf.Clamp01(
+                    current / Mathf.Max(1f, maxValue)
+                );
+
+                fillRect.anchorMin = new Vector2(0f, fillRect.anchorMin.y);
+                fillRect.anchorMax = new Vector2(0f, fillRect.anchorMax.y);
+                fillRect.pivot = new Vector2(0f, fillRect.pivot.y);
+
+                fillRect.SetSizeWithCurrentAnchors(
+                    RectTransform.Axis.Horizontal,
+                    backgroundRect.rect.width * ratio
+                );
+            }
+        }
 
         if (valueText != null)
             valueText.text = $"{current:0.##} → {preview:0.##}";
@@ -51,5 +86,6 @@ public class StatusGaugeRow : MonoBehaviour
         }
     }
 }
+
 
 

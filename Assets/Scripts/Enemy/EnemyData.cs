@@ -9,6 +9,9 @@ public class EnemyData : ScriptableObject
     [Min(0)] public int attack = 30;
     [Min(0)] public int defense = 20;
 
+    [Header("ドロップアイテム")]
+    [Min(0)] public int dropGold = 10;
+
     [Header("見た目")]
     public Sprite enemySprite;
     public Sprite backgroundSprite;

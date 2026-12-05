@@ -152,8 +152,8 @@ public class GameManager : MonoBehaviour
         if (enemyData == null)
             return;
 
-        // 敵を生成
-        enemySpawner.SpawnEnemy(enemyData);
+        // 現在の敵を生成
+        enemySpawner.SpawnCurrentEnemy();
 
         // コマンド選択画面を表示
         commandManager.ShowBattleCommandSelection();
@@ -236,5 +236,35 @@ public class GameManager : MonoBehaviour
 
         // 次のステージが存在する場合は強化シーンへ
         ChangePhase(GamePhase.Upgrade);
+    }
+
+    // ステージ内に次の敵がいるか
+    public bool HasNextEnemy()
+    {
+        return stageManager.HasNextEnemy();
+    }
+
+    // 敵撃破後の進行処理
+    public void ProceedAfterEnemyDefeated()
+    {
+        // 次の敵がいる場合
+        if (HasNextEnemy())
+        {
+            if (!NextEnemy())
+                return;
+
+            // 次の敵の戦闘準備へ
+            ChangePhase(GamePhase.BattlePreparation);
+            return;
+        }
+
+        // 次の敵がいない場合は強化フェーズへ
+        ChangeToUpgradePhase();
+    }
+
+    // 次の敵へ進む
+    public bool NextEnemy()
+    {
+        return stageManager.NextEnemy();
     }
 }

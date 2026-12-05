@@ -53,6 +53,11 @@ public class Enemy : MonoBehaviour
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color flashColor = Color.red;
 
+    // ドロップゴールド
+    private int dropGold;
+
+    public int DropGold => dropGold;
+
     private Coroutine coroutine;
 
     /// <summary>
@@ -62,6 +67,9 @@ public class Enemy : MonoBehaviour
     public void Initialize(EnemyData data)
     {
         status = new EnemyStatus(data);
+
+        // ドロップゴールドを設定
+        dropGold = data.dropGold;
 
         // 敵の画像を設定
         if (data.enemySprite != null && spriteRenderer != null)

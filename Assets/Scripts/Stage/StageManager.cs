@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class StageManager : MonoBehaviour
@@ -10,9 +11,11 @@ public class StageManager : MonoBehaviour
     // 現在のステージ番号（0から開始）
     private int currentStageIndex = 0;
 
+    // 現在のステージ内の敵番号（0から開始）
+    private int currentEnemyIndex = 0;
+
     private void Awake()
     {
-        // 既にStageManagerが存在する場合は重複を削除
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -20,8 +23,6 @@ public class StageManager : MonoBehaviour
         }
 
         Instance = this;
-
-        // シーン切り替え後も保持
         DontDestroyOnLoad(gameObject);
     }
 
@@ -47,15 +48,63 @@ public class StageManager : MonoBehaviour
         return stages[currentStageIndex];
     }
 
-    // 現在のステージの敵データを取得
+    // 現在の敵データを取得
     public EnemyData GetCurrentEnemyData()
     {
         StageData stage = GetCurrentStageData();
 
-        if (stage == null)
+        if (stage == null ||
+            stage.enemyDatas == null ||
+            currentEnemyIndex < 0 ||
+            currentEnemyIndex >= stage.enemyDatas.Count)
+        {
+            Debug.LogError("現在の敵データがありません。");
             return null;
+        }
 
-        return stage.enemyData;
+        return stage.enemyDatas[currentEnemyIndex];
+    }
+
+    // 現在のステージの敵の総数を取得
+    public int GetCurrentEnemyCount()
+    {
+        StageData stage = GetCurrentStageData();
+
+        if (stage == null || stage.enemyDatas == null)
+            return 0;
+
+        return stage.enemyDatas.Count;
+    }
+
+    // 現在何体目の敵か取得（1始まり）
+    public int GetCurrentEnemyNumber()
+    {
+        return currentEnemyIndex + 1;
+    }
+
+    // 現在の敵を含めた残り敵数を取得
+    public int GetRemainingEnemyCount()
+    {
+        return GetCurrentEnemyCount() - currentEnemyIndex;
+    }
+
+    // 次の敵が存在するか
+    public bool HasNextEnemy()
+    {
+        return currentEnemyIndex + 1 < GetCurrentEnemyCount();
+    }
+
+    // 次の敵へ進む
+    public bool NextEnemy()
+    {
+        if (!HasNextEnemy())
+        {
+            Debug.Log("このステージに次の敵はいません。");
+            return false;
+        }
+
+        currentEnemyIndex++;
+        return true;
     }
 
     // 現在の会話CSV名を取得
@@ -86,6 +135,10 @@ public class StageManager : MonoBehaviour
         }
 
         currentStageIndex++;
+
+        // 新しいステージでは敵番号を最初に戻す
+        currentEnemyIndex = 0;
+
         return true;
     }
 
@@ -104,13 +157,11 @@ public class StageManager : MonoBehaviour
     // 強化シーンから戻ってきたか
     public bool IsReturningFromUpgrade { get; private set; }
 
-    // 強化シーンへ移動する前に呼ぶ
     public void SetReturningFromUpgrade()
     {
         IsReturningFromUpgrade = true;
     }
 
-    // 復帰状態を取得して解除する
     public bool ConsumeReturningFromUpgrade()
     {
         if (!IsReturningFromUpgrade)

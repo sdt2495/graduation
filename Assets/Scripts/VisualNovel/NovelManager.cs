@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Collections;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// ノベルゲーム全体の進行を管理するクラス
@@ -147,6 +148,14 @@ public class NovelManager : MonoBehaviour
     [Header("──────────────────────────────")]
     [Header("自動「 」追加機能")]
     [SerializeField] private bool useQuotation = false;
+
+    [Header("──────────────────────────────")]
+    [Header("Input System")]
+    [SerializeField] private InputActionAsset inputActions; // Input Actionsアセット
+
+    private InputActionMap novelActionMap; // ノベルパート用のアクションマップ
+
+
 
 
     private float autoTimer = 0f;            // オートモードタイマー

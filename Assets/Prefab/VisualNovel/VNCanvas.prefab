@@ -4040,7 +4040,7 @@ PrefabInstance:
     - target: {fileID: 2541600945072552072, guid: 86da83bb1b4ca2a40a6c3bb7f65414ad, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: bb260ee0eee562b43a08d9ef00b8ecf1, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 2541600945072552072, guid: 86da83bb1b4ca2a40a6c3bb7f65414ad, type: 3}
       propertyPath: m_PreserveAspect
       value: 1
@@ -5255,7 +5255,7 @@ PrefabInstance:
     - target: {fileID: 2541600945072552072, guid: 86da83bb1b4ca2a40a6c3bb7f65414ad, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 06574988b658a5d42a0b16ab89b96e95, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 2541600945072552072, guid: 86da83bb1b4ca2a40a6c3bb7f65414ad, type: 3}
       propertyPath: m_UseSpriteMesh
       value: 0

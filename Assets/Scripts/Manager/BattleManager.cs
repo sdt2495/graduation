@@ -153,6 +153,8 @@ public class BattleManager : MonoBehaviour
         // 4方向の攻撃演出を開始し、終了通知(OnEnemyAttackFinished)が来るまで待つ
         if (directionImageController != null)
         {
+            directionImageController.RandomizeArrowRotation =
+    PlayerStats.Instance != null && PlayerStats.Instance.IsArrowRandomized;
             directionImageController.StartEnemyAttack();
 
             while (!isEnemyAttackFinished)

@@ -3520,6 +3520,7 @@ MonoBehaviour:
   skipWaitTime: 0.05
   SKIP_TRANSITION_TIME: 0.5
   useQuotation: 0
+  inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &6747285196237012911
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3564,10 +3565,11 @@ MonoBehaviour:
   novelManager: {fileID: 8136912375132373453}
   backLogPanel: {fileID: 8447934951694083663}
   voiceManager: {fileID: 925432353001495163}
-  scrollAmount: 0.15
+  scrollAmount: 0.5
   scrollRect: {fileID: 1142568797164533868}
   content: {fileID: 3326335091026714719}
   entryPrefab: {fileID: 4282339466454428255, guid: 040853a55af2bbb49ade760c5a0cf776, type: 3}
+  inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &3284409217482525394
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 using System.Collections;
+using System.Text.RegularExpressions;
 
 public class BackLogManager : MonoBehaviour
 {
@@ -30,12 +32,36 @@ public class BackLogManager : MonoBehaviour
     [SerializeField] private Transform content;
     [SerializeField] private BackLogEntry entryPrefab;
 
+    [Header("──────────────────────────────")]
+    [Header("Input System")]
+    [SerializeField] private InputActionAsset inputActions; // NovelManagerと同じInput Actionsアセット
+    private InputActionMap novelActionMap; // ノベル用Action Map
+
+
     private List<BackLogData> logs = new();      // バックログ一覧
     public bool IsOpen { get; private set; }     // バックログが開いているか
 
     private const float BOTTOM_THRESHOLD = 0.001f;     // 一番下にいると判定するための許容値
 
 
+    #region Start()
+
+    /// <summary>
+    /// 初期化
+    /// </summary>
+    private void Start()
+    {
+        // NovelManagerと同じInput Actionsアセットからノベル用Action Mapを取得
+        novelActionMap = inputActions.FindActionMap("Novel", true);
+    }
+    #endregion
+
+
+    #region Update()
+
+    /// <summary>
+    /// バックログ操作
+    /// </summary>
     /// <summary>
     /// バックログ操作
     /// </summary>
@@ -45,13 +71,14 @@ public class BackLogManager : MonoBehaviour
         if (!IsOpen)
             return;
 
-        // 上方向キー
-        if (Input.GetKeyDown(KeyCode.UpArrow))
+        // 上方向入力
+        if (novelActionMap.FindAction("BackLogUp").WasPressedThisFrame())
         {
+            // 上へ。
             ScrollUp();
         }
-        // 下方向キー
-        if (Input.GetKeyDown(KeyCode.DownArrow))
+        // 下方向入力
+        if (novelActionMap.FindAction("BackLogDown").WasPressedThisFrame())
         {
             // 一番下ならバックログを閉じる
             if (IsAtBottom())
@@ -59,15 +86,17 @@ public class BackLogManager : MonoBehaviour
                 novelManager.CloseBackLog();
                 return;
             }
+            // 下へ。
             ScrollDown();
         }
 
+        // マウスホイールによるスクロール
+        float wheel = novelActionMap.FindAction("MouseScroll").ReadValue<float>();
 
-        // マウスホイール
-        float wheel = Input.mouseScrollDelta.y;
         // ホイール上
         if (wheel > 0)
         {
+            // 上へ。
             ScrollUp();
         }
         // ホイール下
@@ -79,9 +108,12 @@ public class BackLogManager : MonoBehaviour
                 novelManager.CloseBackLog();
                 return;
             }
+            // 下へ。
             ScrollDown();
         }
     }
+    #endregion
+
 
     #region スクロール処理
 
@@ -115,7 +147,7 @@ public class BackLogManager : MonoBehaviour
     #endregion
 
 
-
+    #region ログ追加
 
     /// <summary>
     /// ログ追加
@@ -127,21 +159,33 @@ public class BackLogManager : MonoBehaviour
 
         logs.Add(new BackLogData(speaker, message, voice));
     }
+    #endregion
+
+
+    #region 特殊演出タグを削除する
 
     /// <summary>
-    /// 特殊演出タグを削除する
+    /// 特殊演出タグ・ウェイトタグを削除する
     /// </summary>
     private string RemoveSpecialEffectTags(string message)
     {
+        // WAVYタグ削除
         message = message.Replace(WAVY_TAG, "");
         message = message.Replace(WAVY_END_TAG, "");
 
+        // SHAKYタグ削除
         message = message.Replace(SHAKY_TAG, "");
         message = message.Replace(SHAKY_END_TAG, "");
 
+        // WAITタグ削除（例：<wait=1.0>）
+        message = Regex.Replace(message, @"<wait=[^>]*>", "");
+
         return message;
     }
+    #endregion
 
+
+    #region ログ取得
 
     /// <summary>
     /// ログ取得
@@ -150,6 +194,8 @@ public class BackLogManager : MonoBehaviour
     {
         return logs;
     }
+    #endregion
+
 
     #region バックログの開閉
 
@@ -188,9 +234,10 @@ public class BackLogManager : MonoBehaviour
         backLogPanel.SetActive(false);
         Debug.Log("バックログを閉じる");
     }
-
     #endregion
 
+
+    #region ログ一覧を生成
 
     /// <summary>
     /// ログ一覧を生成
@@ -212,6 +259,10 @@ public class BackLogManager : MonoBehaviour
             entry.Set(log, voiceManager);
         }
     }
+    #endregion
+
+
+    #region バックログを一番下へスクロール 
 
     /// <summary>
     /// バックログを一番下へスクロール 
@@ -224,4 +275,5 @@ public class BackLogManager : MonoBehaviour
         // 一番下へスクロール
         scrollRect.verticalNormalizedPosition = 0f;
     }
+    #endregion
 }

@@ -1019,6 +1019,15 @@
             "id": "a1524d86-fbf1-476b-9e2a-201a5a1eb01a",
             "actions": [
                 {
+                    "name": "ClickAdvance",
+                    "type": "Button",
+                    "id": "af01ad2c-38e9-4f87-b6f1-76af90b3a099",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Advance",
                     "type": "Button",
                     "id": "c8ee647a-9a34-4e4e-a61b-569359d207b2",
@@ -1055,6 +1064,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "MouseScroll",
+                    "type": "Value",
+                    "id": "8bbf452a-fd5e-42dc-be79-413fa98aa5a7",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "New action",
+                    "type": "Button",
+                    "id": "96db380c-f019-4245-98cc-d4dd893be71a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "BackLog",
                     "type": "Button",
                     "id": "8195ce6a-c731-45c2-9607-791d3b2576de",
@@ -1064,27 +1091,25 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "MouseScroll",
-                    "type": "Value",
-                    "id": "8bbf452a-fd5e-42dc-be79-413fa98aa5a7",
-                    "expectedControlType": "Axis",
+                    "name": "BackLogUp",
+                    "type": "Button",
+                    "id": "253dea6c-dbb5-4fcc-9a92-f194fbb78382",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
-                    "initialStateCheck": true
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "BackLogDown",
+                    "type": "Button",
+                    "id": "47b5107c-3ce9-4a5d-9996-5f4b9878a3b3",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
-                {
-                    "name": "",
-                    "id": "83089ae6-a185-4d92-ac4a-95fd017ca0a5",
-                    "path": "<Mouse>/leftButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Advance",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
                 {
                     "name": "",
                     "id": "9850091e-eb0b-43ee-a7b6-a7ba7b1f4483",
@@ -1110,7 +1135,18 @@
                 {
                     "name": "",
                     "id": "a313dd61-df72-41ad-ae0d-c673e16827f6",
-                    "path": "<Gamepad>/buttonEast",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Advance",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "739fb5a5-6d32-4f34-85b5-752ab119316e",
+                    "path": "<Gamepad>/dpad/down",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1131,12 +1167,45 @@
                 },
                 {
                     "name": "",
+                    "id": "7622d646-bba3-4b1d-85db-94d42f33b1b9",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Auto",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "e146c416-c0ac-4e06-9481-a73fa9836e4d",
                     "path": "<Keyboard>/leftCtrl",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Skip",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3792b06c-38a8-4c9d-8e22-c24eb0047a8c",
+                    "path": "<Gamepad>/rightShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Skip",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fad1fda4-f576-4ea7-9e3e-adb77422e83c",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleMessage",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1154,7 +1223,7 @@
                 {
                     "name": "",
                     "id": "5fcdb75c-8d83-4f90-bdd9-0260e88a2251",
-                    "path": "<Keyboard>/space",
+                    "path": "<Gamepad>/buttonEast",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1175,12 +1244,100 @@
                 },
                 {
                     "name": "",
+                    "id": "8f76370c-5f05-4e25-a792-afa61c798e6b",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BackLog",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8a210091-2354-4fc2-877f-c54fc27be82c",
+                    "path": "<Gamepad>/dpad/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BackLog",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "da5f1b67-f06b-436e-b0cb-f7dcb281e029",
                     "path": "<Mouse>/scroll/y",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "MouseScroll",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "83089ae6-a185-4d92-ac4a-95fd017ca0a5",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ClickAdvance",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "36607aac-2fd2-4473-b1dd-b7982344a48a",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "New action",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f4d566a9-c22e-407f-bb33-76a98e6de556",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BackLogUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cbd9c29a-d1b6-4446-8290-22077641b65a",
+                    "path": "<Gamepad>/dpad/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BackLogUp",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "649facbb-6222-43f7-b089-945019bb6093",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BackLogDown",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6854649e-486f-45e3-ae89-76af4ea5a908",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BackLogDown",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

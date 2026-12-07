@@ -138,16 +138,19 @@ public class NovelManager : MonoBehaviour
     [Header("──────────────────────────────")]
     [Header("音声の終了を待つか？")]
     [SerializeField] private bool waitVoiceEnd = true;
-    
+
+    [Header("自動「 」追加機能")]
+    [SerializeField] private bool useQuotation = false;
+
+    [Header("Skip Settings")]
+    [SerializeField] private bool skipWhilePressed = true; // true：長押し / false：切替
+
     [Header("──────────────────────────────")]
     [Header("スキップモード中の待機時間")]
     [SerializeField] private float skipWaitTime = 0.1f;  // スキップモード待機時間
     [Header("スキップモード中の演出時間")]
     [SerializeField] private float SKIP_TRANSITION_TIME = 0.05f;    // スキップ中の演出時間
 
-    [Header("──────────────────────────────")]
-    [Header("自動「 」追加機能")]
-    [SerializeField] private bool useQuotation = false;
 
     [Header("──────────────────────────────")]
     [Header("Input System")]
@@ -209,6 +212,9 @@ public class NovelManager : MonoBehaviour
         // 会話中にする
         isConversationActive = true;
 
+        // ノベル用の入力を有効化
+        novelActionMap.Enable();
+
         // 会話終了後に実行する処理を保存
         conversationFinishedCallback = onFinished;
 
@@ -259,6 +265,9 @@ public class NovelManager : MonoBehaviour
     {
         // 会話終了状態にする
         isConversationActive = false;
+
+        // ノベル用の入力を無効化
+        novelActionMap.Disable();
 
         // Auto / Skip解除
         SetAutoMode(false);
@@ -394,6 +403,18 @@ public class NovelManager : MonoBehaviour
             TextSettingsManager.Instance.OnMessageWindowOpacityChanged += OnMessageWindowOpacityChanged;
         }
 
+
+        // Input Actionsが設定されているか確認
+        if (inputActions == null)
+        {
+            Debug.LogError("Input Actionsが設定されていません。");
+            return;
+        }
+
+        // ノベル用のAction Mapを取得
+        novelActionMap = inputActions.FindActionMap("Novel", true);
+
+
         // イベント登録 (TextTyperの終了イベントを受け取る)
         textTyper.OnTypingFinished += OnTypingFinished;
 
@@ -422,6 +443,10 @@ public class NovelManager : MonoBehaviour
         {
             TextSettingsManager.Instance.OnMessageWindowOpacityChanged -= OnMessageWindowOpacityChanged; // ウィンドウ不透明度
         }
+
+        // ノベル用のAction Mapを無効化
+        if (novelActionMap != null)
+            novelActionMap.Disable();
     }
     #endregion
 
@@ -525,6 +550,10 @@ public class NovelManager : MonoBehaviour
     #region Update()
     void Update()
     {
+        // 会話中でなければ何もしない
+        if (!isConversationActive)
+            return;
+
         // 設定画面が開いている間は処理を停止
         if (ConfigSceneController.IsConfigOpen)
             return;
@@ -557,63 +586,88 @@ public class NovelManager : MonoBehaviour
     /// <summary>
     /// プレイヤーからの入力を処理する
     /// </summary>
+    /// <summary>
+    /// ノベルパートの入力処理
+    /// </summary>
     void UpdateInput()
     {
-
-        // [!] 操作キーは仮 //
-
-        // [左クリック]
-        if (Input.GetMouseButtonDown(0))
+        // マウス左クリックでメッセージ送り
+        // UIボタン上でのクリックは除外する
+        if (novelActionMap.FindAction("ClickAdvance").WasPressedThisFrame())
         {
-            // ボタンをクリックした場合は何もしない
-            if (IsPointerOverButton())
-                return;
-
-            // ウィンドウ非表示中なら表示だけする
-            if (!messageVisible)
+            if (!IsPointerOverButton())
             {
-                SetMessageWindow(true);
-                return;
+                HandleAdvanceInput();
             }
-            // メッセージを進める
-            AdvanceMessage();
-        }
-        // [Enter / ↓ / マウスホイール下]
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.DownArrow) || Input.mouseScrollDelta.y < 0)
-        {
-            // ウィンドウ非表示中なら表示だけする
-            if (!messageVisible)
-            {
-                SetMessageWindow(true);
-                return;
-            }
-            // メッセージを進める
-            AdvanceMessage();
         }
 
-        // [Aキー] オートモード
-        if (Input.GetKeyDown(KeyCode.A))
+        // キーボード・コントローラーでメッセージ送り
+        if (novelActionMap.FindAction("Advance").WasPressedThisFrame())
+        {
+            HandleAdvanceInput();
+        }
+
+        // オートモード切替
+        if (novelActionMap.FindAction("Auto").WasPressedThisFrame())
         {
             OnClickAutoButton();
         }
 
-        // [Ctrlキー] スキップモード
-        if (Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.RightControl))
+        // スキップモード
+        if (skipWhilePressed)
         {
-            OnClickSkipButton();
+            // 押している間だけ有効
+            SetSkipMode(novelActionMap.FindAction("Skip").IsPressed());
+        }
+        else
+        {
+            // 押すたびにON/OFFを切り替える
+            if (novelActionMap.FindAction("Skip").WasPressedThisFrame())
+            {
+                // 切替
+                OnClickSkipButton();
+            }
         }
 
-        // [スペース] ウィンドウ非表示
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(1))
+
+        // メッセージウィンドウ表示切替
+        if (novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
         {
             OnClickMessageWindowButton();
         }
 
-        // [↑]　バックログ
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.mouseScrollDelta.y > 0)
+        // バックログ表示
+        if (novelActionMap.FindAction("BackLog").WasPressedThisFrame())
         {
             OnClickBackLogButton();
         }
+
+        // マウスホイールによる操作
+        float scroll = novelActionMap.FindAction("MouseScroll").ReadValue<float>();
+        if (scroll < 0)
+        {
+            HandleAdvanceInput();
+        }
+        else if (scroll > 0)
+        {
+            OnClickBackLogButton();
+        }
+    }
+
+    /// <summary>
+    /// メッセージ送り入力の共通処理
+    /// </summary>
+    void HandleAdvanceInput()
+    {
+        // メッセージウィンドウが非表示なら表示する
+        if (!messageVisible)
+        {
+            SetMessageWindow(true);
+            return;
+        }
+
+        // メッセージを進める
+        AdvanceMessage();
     }
 
     /// <summary>
@@ -1535,9 +1589,9 @@ public class NovelManager : MonoBehaviour
     /// </summary>
     void UpdateBackLogInput()
     {
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(1))
+        // メッセージウィンドウ切替キー・ボタンでバックログを閉じる
+        if (novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
         {
-            // バックログを閉じる
             CloseBackLog();
         }
     }

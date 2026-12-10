@@ -27,7 +27,7 @@ public class TradeSelectionUI : MonoBehaviour
     public Button purchaseConfirmButton;
     public Button purchaseCancelButton;
     public Button purchaseCloseButton;
-
+    
     [Header("売却確認パネル")]
     public GameObject sellConfirmationPanel;
     public TMP_Text sellTitleText;

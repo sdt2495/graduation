@@ -2195,6 +2195,8 @@ MonoBehaviour:
   choiceText1: {fileID: 2439578076916377345}
   choiceButton2: {fileID: 3742418979086880426}
   choiceText2: {fileID: 4016002471024213655}
+  backLogManager: {fileID: 3998339360751778813}
+  inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!1 &5576456906600034232
 GameObject:
   m_ObjectHideFlags: 0
@@ -3517,9 +3519,10 @@ MonoBehaviour:
   normalButtonColor: {r: 1, g: 1, b: 1, a: 1}
   activeButtonColor: {r: 0, g: 0.8078432, b: 0.8196079, a: 1}
   waitVoiceEnd: 1
+  useQuotation: 0
+  skipWhilePressed: 1
   skipWaitTime: 0.05
   SKIP_TRANSITION_TIME: 0.5
-  useQuotation: 0
   inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &6747285196237012911
 MonoBehaviour:

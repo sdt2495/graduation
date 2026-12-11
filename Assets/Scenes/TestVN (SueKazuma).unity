@@ -448,7 +448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9f13ef8470e1ea4d865a71bf149fcf0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VNTest
-  csvName: GPTImage
+  csvName: Temp/CtrlSample
 --- !u!4 &1468637722
 Transform:
   m_ObjectHideFlags: 0

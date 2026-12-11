@@ -1,0 +1,5 @@
+﻿ID,Speaker,Message,Voice,Left,Right,Active ,SE,BGM,Ambient,BG,BG_Effect,BG_Time,CG,CG_Effect,CG_Time,Screen,Screen_Effect,Screen_Time,Wait,Choice1,Choice1_ID,Choice2,Choice2_ID,Jump,CutIn_Image,CutIn_Slide,CutIn_Fade,CutIn_Time,Window
+1,名前,セリフ,,,,LEFT,,,,,,,,,,,,,,,,,,,,,,,
+2,名前,セリフ,,,,RIGHT,,,,,,,,,,,,,,,,,,,,,,,
+3,名前,セリフ,,,,BOTH,,,,,,,,,,,,,,,,,,,,,,,
+4,名前,セリフ,,,,NONE,,,,,,,,,,,,,,,,,,,,,,,

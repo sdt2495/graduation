@@ -200,14 +200,18 @@ public class BattleManager : MonoBehaviour
         // ƒ^ƒCƒ}[UI‚ğ”ñ•\¦
         timerUI.SetActive(false);
 
-        if (battleEnemy != null && !battleEnemy.IsDead())
+        // ¶‚«‚Ä‚¢‚é“G‚ª1‘Ì‚¸‚Â‡”Ô‚ÉUŒ‚
+        foreach (var e in spawner.GetAliveEnemies())
         {
-            attackingEnemy = battleEnemy;
+            attackingEnemy = e;
 
             // Enemy‚ÌUŒ‚ˆ—
             yield return StartCoroutine(EnemyAttack());
 
             attackingEnemy = null;
+
+            // “r’†‚ÅƒvƒŒƒCƒ„[‚ª“|‚ê‚½‚çc‚è‚Ì“G‚ÍUŒ‚‚µ‚È‚¢
+            if (player.IsDead()) break;
         }
 
         // “G‚ÌUŒ‚Œã‚ÉƒvƒŒƒCƒ„[‚ª“|‚ê‚½ê‡‚àl—¶

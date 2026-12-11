@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using System.Linq;
+
 
 public class BattleEnemySpawner : MonoBehaviour
 {
@@ -19,6 +22,17 @@ public class BattleEnemySpawner : MonoBehaviour
     [Header("背景")]
     [SerializeField] private SpriteRenderer backgroundRenderer;
 
+
+    // 生きている敵の一覧（コピーを返す）
+
+    // 戦闘中の敵一覧
+    private readonly List<Enemy> enemies = new List<Enemy>();
+
+    // 生きている敵の一覧（コピーを返す）
+    public List<Enemy> GetAliveEnemies()
+    {
+        return enemies.Where(e => e != null && !e.IsDead()).ToList();
+    }
     //private void Start()
     //{
     //    if(spawnOnStart)
@@ -37,8 +51,10 @@ public class BattleEnemySpawner : MonoBehaviour
             Destroy(battleEnemy.gameObject);
             battleEnemy = null;
         }
+        enemies.Clear();   // ← 追加
 
         battleEnemy = Instantiate(enemyPrefab, battlePoint.position, Quaternion.identity);
+        enemies.Add(battleEnemy);   // ← 追加
 
         battleEnemy.Initialize(data);
 

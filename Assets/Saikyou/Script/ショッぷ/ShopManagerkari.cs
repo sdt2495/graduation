@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
 public class ShopManagerkari : MonoBehaviour
 {
@@ -34,6 +35,11 @@ public class ShopManagerkari : MonoBehaviour
     private RectTransform[] buttonRects;
     private Vector2[] originalPositions;
     private Outline[] buttonOutlines;
+
+    public GameObject confirmButton;
+
+    [Header("購入確認画面")]
+    public GameObject confirmPanel;
 
     private string[] itemNames =
     {
@@ -82,6 +88,10 @@ public class ShopManagerkari : MonoBehaviour
     {
         shopPanel.SetActive(false);
         purchaseButton.interactable = false;
+
+        // 確認ボタンを最初は非表示
+        confirmButton.SetActive(false);
+
         UpdateCoinText();
 
         hasRerolled = false;
@@ -128,6 +138,8 @@ public class ShopManagerkari : MonoBehaviour
 
     void GenerateShop()
     {
+        confirmButton.SetActive(false);
+
         hasRerolled = false;
         rerollButton.interactable = true;
 
@@ -192,21 +204,18 @@ public class ShopManagerkari : MonoBehaviour
         int effect = currentEffects[index];
 
         selectedText.text =
-            "選択中: " + effectNames[effect] +
+            "選択中: " + itemNames[effect] +
             " / " + prices[effect] + "コイン";
 
         purchaseButton.interactable = true;
 
-        // 全ボタンの選択枠を解除
         for (int i = 0; i < selectButtons.Length; i++)
         {
             buttonOutlines[i].enabled = false;
         }
 
-        // 選択したボタンだけ枠を表示
         buttonOutlines[index].enabled = true;
 
-        // 選択したボタンを上下に動かす
         StopAllCoroutines();
         StartCoroutine(MoveButton(index));
     }
@@ -302,8 +311,11 @@ public class ShopManagerkari : MonoBehaviour
 
         selectedText.text = "購入完了！";
 
+        confirmButton.SetActive(false);
+
         selectedIndex = -1;
         purchaseButton.interactable = false;
+
 
         UpdateCoinText();
 
@@ -398,5 +410,38 @@ public class ShopManagerkari : MonoBehaviour
         }
 
         rect.anchoredPosition = original;
+    }
+
+    public void HoverButton(int index)
+    {
+        if (!shopPanel.activeSelf)
+            return;
+
+        if (!selectButtons[index].interactable)
+            return;
+
+        StopAllCoroutines();
+
+        // 元の位置に戻す
+        for (int i = 0; i < selectButtons.Length; i++)
+        {
+            buttonRects[i].anchoredPosition = originalPositions[i];
+        }
+
+        // クリック時と全く同じ演出
+        StartCoroutine(MoveButton(index));
+    }
+
+    public void OpenConfirmPanel()
+    {
+        if (selectedIndex == -1)
+            return;
+
+        confirmPanel.SetActive(true);
+    }
+
+    public void BackToShop()
+    {
+        confirmPanel.SetActive(false);
     }
 }

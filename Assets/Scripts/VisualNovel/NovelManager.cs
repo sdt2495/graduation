@@ -75,7 +75,7 @@ public class NovelManager : MonoBehaviour
 
     [Header("NovelSEManager")]
     [SerializeField] private NovelSEManager seManager;                       // SEを再生するスクリプト
-    
+
     [Header("NovelBGMManager")]
     [SerializeField] private NovelBGMManager bgmManager;                     // BGMを再生するスクリプト
 
@@ -120,7 +120,7 @@ public class NovelManager : MonoBehaviour
     [SerializeField] private Image rightTailImage;
     // ウィンドウ画像
     private const string MESSAGE_WINDOW_PATH = "MessageWindow/";
-    private const string DEFAULT_MESSAGE_WINDOW = "Default";
+    private const string DEFAULT_MESSAGE_WINDOW = "Default"; // デフォルトのメッセージウィンドウ画像の名前
 
     [Header("次へマーク")]
     [SerializeField] private GameObject nextMark;
@@ -595,14 +595,15 @@ public class NovelManager : MonoBehaviour
         // UIボタン上でのクリックは除外する
         if (novelActionMap.FindAction("ClickAdvance").WasPressedThisFrame())
         {
-            if (!IsPointerOverButton())
+            if (!choiceManager.IsShowing && !IsPointerOverButton())
             {
                 HandleAdvanceInput();
             }
         }
 
         // キーボード・コントローラーでメッセージ送り
-        if (novelActionMap.FindAction("Advance").WasPressedThisFrame())
+        if (!choiceManager.IsShowing &&
+            novelActionMap.FindAction("Advance").WasPressedThisFrame())
         {
             HandleAdvanceInput();
         }
@@ -616,19 +617,15 @@ public class NovelManager : MonoBehaviour
         // スキップモード
         if (skipWhilePressed)
         {
-            // 押している間だけ有効
             SetSkipMode(novelActionMap.FindAction("Skip").IsPressed());
         }
         else
         {
-            // 押すたびにON/OFFを切り替える
             if (novelActionMap.FindAction("Skip").WasPressedThisFrame())
             {
-                // 切替
                 OnClickSkipButton();
             }
         }
-
 
         // メッセージウィンドウ表示切替
         if (novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
@@ -644,13 +641,17 @@ public class NovelManager : MonoBehaviour
 
         // マウスホイールによる操作
         float scroll = novelActionMap.FindAction("MouseScroll").ReadValue<float>();
-        if (scroll < 0)
+
+        if (!choiceManager.IsShowing)
         {
-            HandleAdvanceInput();
-        }
-        else if (scroll > 0)
-        {
-            OnClickBackLogButton();
+            if (scroll < 0)
+            {
+                HandleAdvanceInput();
+            }
+            else if (scroll > 0)
+            {
+                OnClickBackLogButton();
+            }
         }
     }
 
@@ -703,7 +704,7 @@ public class NovelManager : MonoBehaviour
         autoTimer += Time.deltaTime;
 
         // スキップモード中なら skipWaitTime、falseならautoWaitTime (条件 ? 条件がtrueの場合 : 条件がfalseの場合)
-        float waitTime = playMode == PlayMode.Skip? skipWaitTime : TextSettingsManager.Instance.GetAutoSpeed();
+        float waitTime = playMode == PlayMode.Skip ? skipWaitTime : TextSettingsManager.Instance.GetAutoSpeed();
 
         // 待機時間を超えたら
         if (autoTimer >= waitTime)
@@ -786,7 +787,7 @@ public class NovelManager : MonoBehaviour
         if (currentLine >= csvReader.GetCount())
         {
             Debug.Log("CSVの最後まで読みました。");
-            
+
             // 会話を終了
             EndConversation();
             return;
@@ -1044,7 +1045,7 @@ public class NovelManager : MonoBehaviour
             if (!string.IsNullOrEmpty(line[COL_JUMP]))
             {
                 int jumpLine = FindLineByID(line[COL_JUMP]);
-                
+
                 if (jumpLine != -1)
                 {
                     currentLine = jumpLine;
@@ -1092,7 +1093,7 @@ public class NovelManager : MonoBehaviour
             // 登場用の列を退場設定として読み込む
 
             // 退場スライド方向
-            if (!System.Enum.TryParse(line[COL_CUTIN_IN_SLIDE], true, out NovelCutInManager.SlideDirection outDirection)) 
+            if (!System.Enum.TryParse(line[COL_CUTIN_IN_SLIDE], true, out NovelCutInManager.SlideDirection outDirection))
             {
                 outDirection = NovelCutInManager.SlideDirection.NONE;
             }
@@ -1126,7 +1127,7 @@ public class NovelManager : MonoBehaviour
         float.TryParse(line[COL_CUTIN_IN_TIME], out float inTime);
 
         // カットイン登場
-        cutInManager.ShowCutIn(imageName,inDirection, useFadeIn, inTime);
+        cutInManager.ShowCutIn(imageName, inDirection, useFadeIn, inTime);
 
         // アニメーション終了まで待機
         if (inTime > 0f)

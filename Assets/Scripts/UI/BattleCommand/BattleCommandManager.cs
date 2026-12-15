@@ -7,14 +7,14 @@ public class BattaleCommandManager : MonoBehaviour
     // ===================================
     // バトルコマンドの管理
     // ===================================
-    
+
     [SerializeField] private CommandUI commandUI;
     [SerializeField] private BattleEnemySpawner spawner;
     [SerializeField] private Player player;
     [SerializeField] private BattleManager battleManager;
     [SerializeField] private GameObject battleCommandUI;
     [SerializeField] private GameObject timerUI;
-    
+
     [Header("フレーム設定")]
     [SerializeField] private RectTransform selectFrame;
     [SerializeField] private float slideDuration = 0.15f;
@@ -43,43 +43,38 @@ public class BattaleCommandManager : MonoBehaviour
 
     private void Start()
     {
-        // 最初に選択するボタンを設定
+        // 最初は選択コマンドを非表示にする
+        battleCommandUI.SetActive(false);
+
+        // 以下は既存の処理
         selectCommandIndex = 0;
 
-        // ボタンの元の大きさを保存
         originalButtonScale = new Vector3[commandButton.Length];
 
-        for(int i = 0; i < commandButton.Length; i++)
+        for (int i = 0; i < commandButton.Length; i++)
         {
             originalButtonScale[i] = commandButton[i].transform.localScale;
         }
 
-        // フレームの元の大きさを保存
         originalFrameScale = selectFrame.localScale;
-
-        // フレームの移動先を最初のボタンの位置にする
-        RectTransform buttonRect = commandButton[selectCommandIndex].GetComponent<RectTransform>();
-        targetFramePosition = new Vector3(buttonRect.anchoredPosition.x, buttonRect.anchoredPosition.y, selectFrame.localPosition.z);
-
-        selectFrame.anchoredPosition = buttonRect.anchoredPosition;
 
         UpdateSelectionScale();
     }
 
     private void Update()
     {
-        if(battleCommandUI == null || !battleCommandUI.activeSelf) return;
-        if(commandButton == null || commandButton.Length == 0 || selectFrame == null ) return;
+        if (battleCommandUI == null || !battleCommandUI.activeSelf) return;
+        if (commandButton == null || commandButton.Length == 0 || selectFrame == null) return;
 
         if (navigateAction.action.WasPressedThisFrame())
         {
             Vector2 navigate = navigateAction.action.ReadValue<Vector2>();
 
-            if (navigate.x < -0.5f)
+            if (navigate.y < -0.5f)
             {
                 MoveSelection(-1);
             }
-            else if (navigate.x > 0.5f)
+            else if (navigate.y > 0.5f)
             {
                 MoveSelection(1);
             }
@@ -116,23 +111,23 @@ public class BattaleCommandManager : MonoBehaviour
         selectCommandIndex += direction;
 
         // 端を超えたかどうか
-        bool wrapped = false;
-
-        // 左右の端を超えたら反対側へ移動
-        if(selectCommandIndex < 0)
+        if (selectCommandIndex < 0)
         {
             selectCommandIndex = commandButton.Length - 1;
-            wrapped = true;
         }
-        else if(selectCommandIndex >= commandButton.Length)
+        else if (selectCommandIndex >= commandButton.Length)
         {
             selectCommandIndex = 0;
-            wrapped = true;
         }
 
-        RectTransform buttonRect = commandButton[selectCommandIndex].GetComponent<RectTransform>();
+        RectTransform buttonRect =
+            commandButton[selectCommandIndex].GetComponent<RectTransform>();
 
-        targetFramePosition = new Vector3(buttonRect.anchoredPosition.x, buttonRect.anchoredPosition.y, buttonRect.localPosition.z);
+        targetFramePosition = new Vector3(
+            buttonRect.anchoredPosition.x,
+            buttonRect.anchoredPosition.y,
+            selectFrame.localPosition.z
+        );
 
         // 通常移動はカーブをつけてスライド
         startFramePosition = selectFrame.anchoredPosition;
@@ -159,14 +154,7 @@ public class BattaleCommandManager : MonoBehaviour
         // ボタン選択を初期化
         selectCommandIndex = 0;
 
-        RectTransform buttonRect =
-            commandButton[selectCommandIndex].GetComponent<RectTransform>();
-
-        targetFramePosition = new Vector3(
-            buttonRect.anchoredPosition.x,
-            buttonRect.anchoredPosition.y,
-            selectFrame.localPosition.z
-        );
+        SetInitialFramePosition();
 
         // 選択コマンドのスライドアニメーション
         commandSlide.ShowCommand();
@@ -210,7 +198,7 @@ public class BattaleCommandManager : MonoBehaviour
 
     private void UpdateSelectionScale()
     {
-        for(int i = 0; i < commandButton.Length; i++)
+        for (int i = 0; i < commandButton.Length; i++)
         {
             // 選択中のボタンだけ大きくする
             float scale = (i == selectCommandIndex) ? selectScale : 1f;
@@ -236,6 +224,9 @@ public class BattaleCommandManager : MonoBehaviour
         // 次の戦闘開始ボタンを表示
         battleCommandUI.SetActive(true);
 
+        // フレームの初期位置を設定
+        SetInitialFramePosition();
+
         // 選択コマンドのスライドアニメーション
         commandSlide.ShowCommand();
     }
@@ -251,5 +242,26 @@ public class BattaleCommandManager : MonoBehaviour
 
         // 新しいコマンド列をUIに反映
         commandUI.UpdateCommanedText(battleEnemy);
+    }
+
+    private void SetInitialFramePosition()
+    {
+        // UIのレイアウトを更新
+        Canvas.ForceUpdateCanvases();
+
+        RectTransform buttonRect =
+            commandButton[selectCommandIndex].GetComponent<RectTransform>();
+
+        // フレームの位置をボタンに合わせる
+        selectFrame.anchoredPosition = buttonRect.anchoredPosition;
+
+        targetFramePosition = new Vector3(
+            buttonRect.anchoredPosition.x,
+            buttonRect.anchoredPosition.y,
+            selectFrame.localPosition.z
+        );
+
+        // スライド状態をリセット
+        isSliding = false;
     }
 }

@@ -244,12 +244,14 @@ public class GameManager : MonoBehaviour
         enemySpawner.SetBackground(enemyData);
     }
 
-    public void StartBattlePhase()
+    public bool StartBattlePhase()
     {
         if (currentPhase != GamePhase.BattlePreparation)
-            return;
+            return false;
 
         ChangePhase(GamePhase.Battle);
+
+        return true;
     }
 
     public void ChangeToUpgradePhase()

@@ -167,16 +167,12 @@ public class BattaleCommandManager : MonoBehaviour
     {
         Debug.Log("OnFightButton 呼び出し");
 
+        // 戦闘準備フェーズ以外なら処理を中断
+        if (!gameManager.StartBattlePhase())
+            return;
+
         battleCommandUI.SetActive(false);
         timerUI.SetActive(true);
-
-        // 戦闘開始
-        gameManager.StartBattlePhase();
-
-        if (!battleManager.IsBattle())
-        {
-            battleManager.StartBattle();
-        }
 
         Enemy battleEnemy = spawner.GetBattleEnemy();
 

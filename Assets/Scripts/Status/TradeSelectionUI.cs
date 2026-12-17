@@ -13,6 +13,14 @@ public class TradeSelectionUI : MonoBehaviour
     public Button confirmButton;
     public TMP_Text confirmButtonText;
 
+    [Header("ショップ画面内の取引情報")]
+    public GameObject tradeInfoPanel;
+    public TMP_Text tradeInfoTitleText;
+    public TMP_Text tradeInfoValueText;
+    public TMP_Text tradeInfoPriceText;
+    public Button tradeInfoConfirmButton;
+    public Button tradeInfoCancelButton;
+
     [Header("背景の取引UI")]
     public CanvasGroup backgroundUI;
 
@@ -86,6 +94,9 @@ public class TradeSelectionUI : MonoBehaviour
         if (purchaseConfirmationPanel != null)
             purchaseConfirmationPanel.SetActive(false);
 
+        if (tradeInfoPanel != null)
+            tradeInfoPanel.SetActive(false);
+
         if (sellConfirmationPanel != null)
             sellConfirmationPanel.SetActive(false);
 
@@ -121,6 +132,12 @@ public class TradeSelectionUI : MonoBehaviour
 
         if (sellIncreaseAmountButton != null)
             sellIncreaseAmountButton.onClick.AddListener(IncreaseSellAmount);
+
+        if (tradeInfoConfirmButton != null)
+            tradeInfoConfirmButton.onClick.AddListener(ConfirmTrade);
+
+        if (tradeInfoCancelButton != null)
+            tradeInfoCancelButton.onClick.AddListener(CancelTradeInfo);
     }
 
     // 既存のSelect呼び出しとの互換性を維持
@@ -241,6 +258,7 @@ public class TradeSelectionUI : MonoBehaviour
             confirmButton.interactable = true;
 
         UpdateConfirmButtonText();
+        UpdateTradeInfo();
     }
 
     private void RestoreColor(Button button)
@@ -265,16 +283,33 @@ public class TradeSelectionUI : MonoBehaviour
 
     public void OpenConfirmation()
     {
+        Debug.Log("OpenConfirmation が呼ばれた");
+
         if (!HasSelection || selectedAction == null)
+        {
+            Debug.LogWarning("選択情報がありません");
             return;
+        }
+
+        Debug.Log("選択情報OK。購入確認パネルを開きます");
 
         if (selectedValueProvider != null)
             selectedCurrentValue = selectedValueProvider();
 
         bool isPurchase = selectedType == "購入";
 
+        Debug.Log("選択した取引タイプ：" + selectedType);
+        Debug.Log("購入パネル参照：" + purchaseConfirmationPanel);
+        Debug.Log("購入パネルを表示する設定：" + isPurchase);
+
         if (purchaseConfirmationPanel != null)
             purchaseConfirmationPanel.SetActive(isPurchase);
+
+        if (purchaseConfirmationPanel != null)
+        {
+            Debug.Log("購入パネルのActiveSelf：" +
+                      purchaseConfirmationPanel.activeSelf);
+        }
 
         if (sellConfirmationPanel != null)
             sellConfirmationPanel.SetActive(!isPurchase);
@@ -520,6 +555,54 @@ public class TradeSelectionUI : MonoBehaviour
 
         if (confirmButtonText != null)
             confirmButtonText.text = "選択してください";
+    }
+    public void CancelTradeInfo()
+    {
+        if (tradeInfoPanel != null)
+            tradeInfoPanel.SetActive(false);
+
+        CloseConfirmation();
+        ClearSelection();
+    }
+
+    private void UpdateTradeInfo()
+    {
+        if (tradeInfoPanel != null)
+            tradeInfoPanel.SetActive(true);
+
+        if (tradeInfoTitleText != null)
+        {
+            tradeInfoTitleText.text =
+                selectedName + (selectedType == "購入" ? " 購入" : " 売却");
+        }
+
+        float amount = selectedAmountPerTrade;
+
+        if (selectedType == "売却")
+            amount *= sellAmount;
+
+        float afterValue = selectedType == "購入"
+            ? Mathf.Min(selectedMaxValue, selectedCurrentValue + amount)
+            : Mathf.Max(0f, selectedCurrentValue - amount);
+
+        if (tradeInfoValueText != null)
+        {
+            tradeInfoValueText.text =
+                $"現在値：{selectedCurrentValue:0.##} → {afterValue:0.##}";
+        }
+
+        if (tradeInfoPriceText != null)
+        {
+            int totalPrice = selectedType == "売却"
+                ? selectedPrice * sellAmount
+                : selectedPrice;
+
+            string label = selectedType == "購入"
+                ? "必要 Gold："
+                : "獲得 Gold：";
+
+            tradeInfoPriceText.text = label + totalPrice.ToString("N0") + " G";
+        }
     }
 }
 

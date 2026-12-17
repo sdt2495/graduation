@@ -246,8 +246,13 @@ public class GameManager : MonoBehaviour
 
     public bool StartBattlePhase()
     {
+        Debug.Log($"現在のフェーズ：{currentPhase}");
+
         if (currentPhase != GamePhase.BattlePreparation)
+        {
+            Debug.LogWarning("BattlePreparationではないため戦闘開始できません。");
             return false;
+        }
 
         ChangePhase(GamePhase.Battle);
 
@@ -314,5 +319,12 @@ public class GameManager : MonoBehaviour
 
         if (comboUIRoot != null)
             comboUIRoot.SetActive(isVisible);
+    }
+
+    public void ReturnToBattlePreparation()
+    {
+        if (currentPhase != GamePhase.Battle) return;
+
+        currentPhase = GamePhase.BattlePreparation;
     }
 }

@@ -241,6 +241,7 @@ public class BattleManager : MonoBehaviour
         battleEnemy.ResetCommand();
 
         // コマンド選択画面へ戻る
+        gameManager.ReturnToBattlePreparation();
         battleCommandManager.OnBattleEnded();
     }
 

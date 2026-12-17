@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using System;
 
 public class BattleCommandSlide : MonoBehaviour
 {
@@ -104,10 +105,11 @@ public class BattleCommandSlide : MonoBehaviour
         StartCoroutine(ShowSequence());
     }
 
+
     private IEnumerator ShowSequence()
     {
-        // ① 背景画像を下から表示（跳ねる演出あり）
-        yield return StartCoroutine(
+        // ① 背景画像を表示開始
+        StartCoroutine(
             SlideInWithBounce(
                 backgroundImage,
                 backgroundTargetPosition,
@@ -117,43 +119,47 @@ public class BattleCommandSlide : MonoBehaviour
             )
         );
 
-        // ② キャラクター画像を下から表示（跳ねる演出あり）
+        // ② 少し遅れてキャラクター画像を表示
+        yield return new WaitForSeconds(0.08f);
+
         yield return StartCoroutine(
             SlideInWithBounce(
                 characterImage,
                 characterTargetPosition,
                 characterTargetPosition + Vector2.down * characterSlideDistance,
                 characterSlideDuration,
-                characterBounceHeight
+                characterBounceHeight,
+                () =>
+                {
+                    // キャラクターが頂点に到達したら表示
+                    if (commandItems.Length > 0)
+                    {
+                        StartCoroutine(
+                            SlideIn(
+                                commandItems[0],
+                                commandTargetPositions[0],
+                                commandTargetPositions[0] + Vector2.left * commandSlideDistance,
+                                commandSlideDuration
+                            )
+                        );
+
+                        StartCoroutine(
+                            SlideIn(
+                                selectFrame,
+                                selectFrameTargetPosition,
+                                selectFrameTargetPosition + Vector2.left * commandSlideDistance,
+                                commandSlideDuration
+                            )
+                        );
+                    }
+                }
             )
         );
 
-        // ③ Command1とSelectFrameを同時に表示
-        if (commandItems.Length > 0)
-        {
-            StartCoroutine(
-                SlideIn(
-                    commandItems[0],
-                    commandTargetPositions[0],
-                    commandTargetPositions[0] + Vector2.left * commandSlideDistance,
-                    commandSlideDuration
-                )
-            );
-
-            StartCoroutine(
-                SlideIn(
-                    selectFrame,
-                    selectFrameTargetPosition,
-                    selectFrameTargetPosition + Vector2.left * commandSlideDistance,
-                    commandSlideDuration
-                )
-            );
-        }
-
-        // ④ 少し待つ
+        // ③ 少し待つ
         yield return new WaitForSeconds(commandStaggerDelay);
 
-        // ⑤ Command2を表示
+        // ④ Command2を表示
         if (commandItems.Length > 1)
         {
             yield return StartCoroutine(
@@ -167,28 +173,26 @@ public class BattleCommandSlide : MonoBehaviour
         }
     }
 
+
     /// <summary>
     /// ぽよんと跳ねる動きをつけてスライド表示する
     /// </summary>
     private IEnumerator SlideInWithBounce(
-        RectTransform target,
-        Vector2 targetPosition,
-        Vector2 startPosition,
-        float duration,
-        float bounceHeight)
+     RectTransform target,
+     Vector2 targetPosition,
+     Vector2 startPosition,
+     float duration,
+     float bounceHeight,
+     Action onReachTop = null)
     {
         float time = 0f;
 
-        // 元の大きさを保存
-        Vector3 originalScale = target.localScale;
-
-        // 目標位置より少し上を一時的な到着地点にする
         Vector2 overshootPosition =
             targetPosition + Vector2.up * bounceHeight;
 
         target.anchoredPosition = startPosition;
 
-        // ① 下から勢いよく飛び込む
+        // 前半：目標位置を通り越して上まで移動
         float moveDuration = duration * 0.8f;
 
         while (time < moveDuration)
@@ -196,19 +200,21 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / moveDuration);
-
-            // 勢いよく目標位置を通り越す
-            float easedT = 1f - Mathf.Pow(1f - t, 3f);
+            t = 1f - Mathf.Pow(1f - t, 3f);
 
             target.anchoredPosition =
-                Vector2.Lerp(startPosition, overshootPosition, easedT);
+                Vector2.Lerp(startPosition, overshootPosition, t);
 
             yield return null;
         }
 
-        // ② 少し下がって目標位置に着地
-        time = 0f;
+        target.anchoredPosition = overshootPosition;
 
+        // 頂点に到達したタイミングで実行
+        onReachTop?.Invoke();
+
+        // 後半：目標位置へ戻る
+        time = 0f;
         float settleDuration = duration * 0.2f;
 
         while (time < settleDuration)
@@ -216,8 +222,6 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / settleDuration);
-
-            // 徐々に減速して着地
             t = Mathf.SmoothStep(0f, 1f, t);
 
             target.anchoredPosition =
@@ -226,28 +230,6 @@ public class BattleCommandSlide : MonoBehaviour
             yield return null;
         }
 
-        target.anchoredPosition = targetPosition;
-
-        // ③ 着地後にぽよんと弾む
-        time = 0f;
-
-        while (time < popDuration)
-        {
-            time += Time.deltaTime;
-
-            float t = Mathf.Clamp01(time / popDuration);
-
-            // 一度少し縮んでから元の大きさに戻す
-            float scaleOffset =
-                -Mathf.Sin(t * Mathf.PI) * popScaleAmount;
-
-            target.localScale = originalScale * (1f + scaleOffset);
-
-            yield return null;
-        }
-
-        // 最終状態を元に戻す
-        target.localScale = originalScale;
         target.anchoredPosition = targetPosition;
     }
 

@@ -96,8 +96,7 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         // デバッグ用：F1キーで準備画面へ移行
-        if (currentPhase == GamePhase.Dialogue &&
-            Input.GetKeyDown(KeyCode.F1))
+        if (Input.GetKeyDown(KeyCode.F1))
         {
             ChangePhase(GamePhase.BattlePreparation);
         }

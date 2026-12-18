@@ -28,7 +28,7 @@ public class BattleCommandSlide : MonoBehaviour
     [SerializeField] private float commandSlideDuration = 0.4f;
 
     [Header("コマンド登場間隔")]
-    [SerializeField] private float commandStaggerDelay = 0.2f;
+    [SerializeField] private float commandStaggerDelay = 0.05f;
 
     [Header("スライド調整")]
     [SerializeField] private float slideEase = 3f;
@@ -131,7 +131,7 @@ public class BattleCommandSlide : MonoBehaviour
                 characterBounceHeight,
                 () =>
                 {
-                    // キャラクターが頂点に到達したら表示
+                    // キャラクターが頂点に到達したら1つ目を表示
                     if (commandItems.Length > 0)
                     {
                         StartCoroutine(
@@ -151,26 +151,13 @@ public class BattleCommandSlide : MonoBehaviour
                                 commandSlideDuration
                             )
                         );
+
+                        // 少し遅れて2つ目を表示
+                        StartCoroutine(ShowSecondCommand());
                     }
                 }
             )
         );
-
-        // ③ 少し待つ
-        yield return new WaitForSeconds(commandStaggerDelay);
-
-        // ④ Command2を表示
-        if (commandItems.Length > 1)
-        {
-            yield return StartCoroutine(
-                SlideIn(
-                    commandItems[1],
-                    commandTargetPositions[1],
-                    commandTargetPositions[1] + Vector2.left * commandSlideDistance,
-                    commandSlideDuration
-                )
-            );
-        }
     }
 
 
@@ -178,21 +165,25 @@ public class BattleCommandSlide : MonoBehaviour
     /// ぽよんと跳ねる動きをつけてスライド表示する
     /// </summary>
     private IEnumerator SlideInWithBounce(
-     RectTransform target,
-     Vector2 targetPosition,
-     Vector2 startPosition,
-     float duration,
-     float bounceHeight,
-     Action onReachTop = null)
+        RectTransform target,
+        Vector2 targetPosition,
+        Vector2 startPosition,
+        float duration,
+        float bounceHeight,
+        Action onReachTop = null)
     {
         float time = 0f;
 
+        // 元の大きさを保存
+        Vector3 originalScale = target.localScale;
+
+        // 目標位置より少し上を一時的な到着地点にする
         Vector2 overshootPosition =
             targetPosition + Vector2.up * bounceHeight;
 
         target.anchoredPosition = startPosition;
 
-        // 前半：目標位置を通り越して上まで移動
+        // ① 下から勢いよく飛び込む
         float moveDuration = duration * 0.8f;
 
         while (time < moveDuration)
@@ -200,21 +191,24 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / moveDuration);
-            t = 1f - Mathf.Pow(1f - t, 3f);
+
+            // 勢いよく目標位置を通り越す
+            float easedT = 1f - Mathf.Pow(1f - t, 3f);
 
             target.anchoredPosition =
-                Vector2.Lerp(startPosition, overshootPosition, t);
+                Vector2.Lerp(startPosition, overshootPosition, easedT);
 
             yield return null;
         }
 
         target.anchoredPosition = overshootPosition;
 
-        // 頂点に到達したタイミングで実行
+        // ★ 頂点に到達したタイミングでコマンドを表示
         onReachTop?.Invoke();
 
-        // 後半：目標位置へ戻る
+        // ② 少し下がって目標位置に着地
         time = 0f;
+
         float settleDuration = duration * 0.2f;
 
         while (time < settleDuration)
@@ -222,6 +216,8 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / settleDuration);
+
+            // 徐々に減速して着地
             t = Mathf.SmoothStep(0f, 1f, t);
 
             target.anchoredPosition =
@@ -231,7 +227,30 @@ public class BattleCommandSlide : MonoBehaviour
         }
 
         target.anchoredPosition = targetPosition;
+
+        // ③ 着地後にぽよんと弾む
+        time = 0f;
+
+        while (time < popDuration)
+        {
+            time += Time.deltaTime;
+
+            float t = Mathf.Clamp01(time / popDuration);
+
+            // 一度少し縮んでから元の大きさに戻す
+            float scaleOffset =
+                -Mathf.Sin(t * Mathf.PI) * popScaleAmount;
+
+            target.localScale = originalScale * (1f + scaleOffset);
+
+            yield return null;
+        }
+
+        // 最終状態を元に戻す
+        target.localScale = originalScale;
+        target.anchoredPosition = targetPosition;
     }
+
 
     /// <summary>
     /// 通常のスライド表示
@@ -262,5 +281,22 @@ public class BattleCommandSlide : MonoBehaviour
         }
 
         target.anchoredPosition = targetPosition;
+    }
+
+    private IEnumerator ShowSecondCommand()
+    {
+        yield return new WaitForSeconds(commandStaggerDelay);
+
+        if (commandItems.Length > 1)
+        {
+            yield return StartCoroutine(
+                SlideIn(
+                    commandItems[1],
+                    commandTargetPositions[1],
+                    commandTargetPositions[1] + Vector2.left * commandSlideDistance,
+                    commandSlideDuration
+                )
+            );
+        }
     }
 }

@@ -53,6 +53,11 @@ public class Enemy : MonoBehaviour
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color flashColor = Color.red;
 
+    [Header("攻撃エフェクト")]
+    [SerializeField] private GameObject attackEffect;
+    private Animator attackEffectAnimator;
+    [SerializeField] private float attackEffectDuration = 0.7f;
+
     // ドロップゴールド
     private int dropGold;
 
@@ -82,6 +87,16 @@ public class Enemy : MonoBehaviour
     public int MaxHP => status.MaxHP;
     public int Attack => status.Attack;
     public int Defense => status.Defense;
+
+    private void Awake()
+    {
+        if (attackEffect != null)
+        {
+            attackEffectAnimator = attackEffect.GetComponent<Animator>();
+
+            attackEffect.SetActive(false);
+        }
+    }
 
     /// <summary>
     /// 敵がダメージを受ける処理
@@ -297,5 +312,40 @@ public class Enemy : MonoBehaviour
         return ArrowDamageCalculator.GetLengthMultiplier(
             currentCommaneds.Count
         );
+    }
+
+    private Coroutine attackEffectCoroutine;
+
+    /// <summary>
+    /// 攻撃エフェクトを再生する
+    /// </summary>
+    public void PlayAttackEffect()
+    {
+        if (attackEffect == null || attackEffectAnimator == null)
+        {
+            Debug.LogWarning("攻撃エフェクトが設定されていません。");
+            return;
+        }
+
+        if (attackEffectCoroutine != null)
+        {
+            StopCoroutine(attackEffectCoroutine);
+        }
+
+        attackEffect.SetActive(true);
+        attackEffectAnimator.Play(0, 0, 0f);
+
+        attackEffectCoroutine = StartCoroutine(HideAttackEffect());
+    }
+
+    /// <summary>
+    /// 攻撃エフェクトの再生終了後に非表示にする
+    /// </summary>
+    private IEnumerator HideAttackEffect()
+    {
+        yield return new WaitForSeconds(attackEffectDuration);
+
+        attackEffect.SetActive(false);
+        attackEffectCoroutine = null;
     }
 }

@@ -118,6 +118,8 @@ public class Player : MonoBehaviour
         {
             case CheckResult.Success:
 
+                enemy.PlayAttackEffect();
+
                 // Enemyにダメージ
                 battleManager.CompleteCommand();
 
@@ -132,6 +134,8 @@ public class Player : MonoBehaviour
                 break;
 
             case CheckResult.Complete:
+
+                enemy.PlayAttackEffect();
 
                 // Enemyにダメージ
                 battleManager.CompleteCommand();

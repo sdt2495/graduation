@@ -31,9 +31,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject hpUIRoot;
     [SerializeField] private GameObject comboUIRoot;
 
-    [SerializeField] private WorldHPBarFollower worldHPBarFollower;
-    [SerializeField] private GameObject characterHPUI;
-
     private GamePhase currentPhase;
 
     public void Start()
@@ -114,14 +111,9 @@ public class GameManager : MonoBehaviour
             currentPhase == GamePhase.BattlePreparation ||
             currentPhase == GamePhase.Battle;
 
-        // 会話・強化・ステージクリア・ゲームオーバー中はHPUIを非表示
-        if (currentPhase == GamePhase.Dialogue ||
-            currentPhase == GamePhase.Upgrade ||
-            currentPhase == GamePhase.StageClear ||
-            currentPhase == GamePhase.GameOver)
-        {
-            SetHPUIVisible(false, false);
-        }
+        // フェーズに応じてUIを切り替え
+        SetBattleUIVisible(showBattleUI);
+        SetComboUIVisible(false);
 
         switch (currentPhase)
         {
@@ -201,6 +193,7 @@ public class GameManager : MonoBehaviour
     private void StartBattle()
     {
         Debug.Log("戦闘開始");
+        SetComboUIVisible(true);
         battleManager.StartBattle();
     }
 
@@ -323,10 +316,8 @@ public class GameManager : MonoBehaviour
         if (commandUIRoot != null)
             commandUIRoot.SetActive(isVisible);
 
-        // hpUIRootの切り替えはここから外す
-
-        if (comboUIRoot != null)
-            comboUIRoot.SetActive(isVisible);
+        if (hpUIRoot != null)
+            hpUIRoot.SetActive(isVisible);
     }
 
     public void ReturnToBattlePreparation()
@@ -334,14 +325,13 @@ public class GameManager : MonoBehaviour
         if (currentPhase != GamePhase.Battle) return;
 
         currentPhase = GamePhase.BattlePreparation;
+
+        SetComboUIVisible(false);
     }
 
-    public void SetHPUIVisible(bool worldVisible, bool characterVisible)
+    public void SetComboUIVisible(bool isVisible)
     {
-        if (worldHPBarFollower != null)
-            worldHPBarFollower.SetVisible(worldVisible);
-
-        if (characterHPUI != null)
-            characterHPUI.SetActive(characterVisible);
+        if (comboUIRoot != null)
+            comboUIRoot.SetActive(isVisible);
     }
 }

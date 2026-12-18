@@ -20,12 +20,7 @@ public class HPManager : MonoBehaviour
     [SerializeField] private float hpBarDecreaseSpeed = 2.0f;
 
     [Header("HPÉoÅ[í«è]")]
-    [SerializeField] private WorldHPBarFollower playerHPFollower;
     [SerializeField] private WorldHPBarFollower enemyHPFollower;
-
-    [Header("Character HP UI")]
-    [SerializeField] private Image characterPlayerHPBar;
-    [SerializeField] private Image characterPlayerDamageBar;
 
     private float previsousPlayerHP;
     private float previsousEnemyHP;
@@ -36,9 +31,6 @@ public class HPManager : MonoBehaviour
         UpdatePlayerHPBar();
 
         playerDamageBar.fillAmount = playerHPBar.fillAmount;
-        characterPlayerDamageBar.fillAmount = characterPlayerHPBar.fillAmount;
-
-        playerHPFollower.SetTarget(player.transform);
     }
 
     void Update()
@@ -94,12 +86,8 @@ public class HPManager : MonoBehaviour
         if (player.CurrentHP < previsousPlayerHP)
         {
             StartCoroutine(DecreasePlayerHPBar(playerHPBar, playerDamageBar));
-            StartCoroutine(DecreasePlayerHPBar(characterPlayerHPBar, characterPlayerDamageBar));
         }
         previsousPlayerHP = player.CurrentHP;
-
-        characterPlayerHPBar.fillAmount = hpRate;
-        characterPlayerHPBar.color = playerHPBar.color;
     }
 
     private void UpdateEnemyPBar()

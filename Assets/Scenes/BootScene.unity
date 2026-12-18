@@ -695,6 +695,7 @@ MonoBehaviour:
   stages:
   - enemyDatas:
     - {fileID: 11400000, guid: 5da98f8597a74e54c9e3348692c9d28a, type: 2}
+    - {fileID: 11400000, guid: 9e50edc9b3c7ee44ea2535ce2fbcc47f, type: 2}
     dialogueCsvName: Scenario1
   - enemyDatas:
     - {fileID: 11400000, guid: b3bcea24ec941cb40a5bd50d9ea24f55, type: 2}

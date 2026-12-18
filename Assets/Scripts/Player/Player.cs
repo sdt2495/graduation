@@ -204,11 +204,14 @@ public class Player : MonoBehaviour
 
         // 矢印のミス演出が終わるまで待つ
         yield return missAnimation;
-        
-        // ダメージ処理
-        Damage(1);
 
-        if(enemy.IsCommandFinished())
+        //// Enemyの攻撃力とPlayerの防御力からダメージを計算
+        //int damage = enemy.CalculateDamageToPlayer();
+
+        //// ダメージ処理
+        //Damage(damage);
+
+        if (enemy.IsCommandFinished())
         {
             // NEXTを現在のコマンドに適用
             commandUI.ApplyNext(enemy);

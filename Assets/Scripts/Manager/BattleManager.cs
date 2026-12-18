@@ -389,20 +389,41 @@ public class BattleManager : MonoBehaviour
         // ゴールド獲得
         Enemy battleEnemy = spawner.GetBattleEnemy();
 
-        if(battleEnemy != null && MoneyManager.Instance != null)
+        if (battleEnemy != null && MoneyManager.Instance != null)
         {
             int gold = battleEnemy.DropGold;
-
             MoneyManager.Instance.Earn(gold);
         }
 
         // 戦闘終了
         EndBattle();
 
+        // アニメーション終了後の進行処理
+        StartCoroutine(EnemyDeathSequence());
+    }
+
+    private IEnumerator EnemyDeathSequence()
+    {
+        // Playerの攻撃アニメーションが終わるまで待つ
+        while (player.IsCommandAnimation())
+        {
+            yield return null;
+        }
+
+        // Enemyの被弾エフェクトが終わるまで待つ
+        Enemy battleEnemy = spawner.GetBattleEnemy();
+
+        if (battleEnemy != null)
+        {
+            while (battleEnemy.IsAttackEffectPlaying())
+            {
+                yield return null;
+            }
+        }
+
+        // 今後、Enemyの死亡アニメーションをここに追加
+
         // 敵撃破後の進行処理
         gameManager.ProceedAfterEnemyDefeated();
-
-        // 強化シーンへ移動
-        gameManager.ChangeToUpgradePhase();
     }
 }

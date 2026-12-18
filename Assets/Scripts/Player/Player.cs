@@ -135,13 +135,16 @@ public class Player : MonoBehaviour
 
             case CheckResult.Complete:
 
+                // アニメーション中にして、Enemy死亡処理からのフェーズ移行を待たせる
+                isCommandAnimation = true;
+
+                // 最後の矢印も成功状態にする
+                commandUI.SetSuccessComand(enemy.GetCurrentIndex() - 1);
+
                 enemy.PlayAttackEffect();
 
                 // Enemyにダメージ
                 battleManager.CompleteCommand();
-
-                // 最後の矢印も成功状態にする
-                commandUI.SetSuccessComand(enemy.GetCurrentIndex() - 1);
 
                 StartCoroutine(CompleteCommand());
                 break;
@@ -187,6 +190,20 @@ public class Player : MonoBehaviour
     /// <returns></returns>
     private IEnumerator MissCommand()
     {
+        // ミス前のコンボ数を保存
+        bool hadCombo = commbo > 0;
+
+        // コンボをリセット
+        commbo = 0;
+        commboUI.UpdateCombo(commbo);
+        comboBar.UpdateComboBar(commbo);
+
+        // ミスしたらバー破壊
+        if (hadCombo)
+        {
+            comboBarBreak.PlayBreak();
+        }
+
         isCommandAnimation = true;
 
         int missIndex = enemy.GetMissIndex();

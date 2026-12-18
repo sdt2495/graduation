@@ -531,7 +531,7 @@ MonoBehaviour:
   target: {fileID: 470591276}
   canvas: {fileID: 838218679}
   targetCamera: {fileID: 519420031}
-  worldOffset: {x: 1, y: 4, z: 0}
+  worldOffset: {x: 1, y: 3.5, z: 0}
 --- !u!1 &167447102
 GameObject:
   m_ObjectHideFlags: 0

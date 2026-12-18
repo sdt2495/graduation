@@ -31,6 +31,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject hpUIRoot;
     [SerializeField] private GameObject comboUIRoot;
 
+    [SerializeField] private WorldHPBarFollower worldHPBarFollower;
+    [SerializeField] private GameObject characterHPUI;
+
     private GamePhase currentPhase;
 
     public void Start()
@@ -111,7 +114,14 @@ public class GameManager : MonoBehaviour
             currentPhase == GamePhase.BattlePreparation ||
             currentPhase == GamePhase.Battle;
 
-        SetBattleUIVisible(showBattleUI);
+        // 会話・強化・ステージクリア・ゲームオーバー中はHPUIを非表示
+        if (currentPhase == GamePhase.Dialogue ||
+            currentPhase == GamePhase.Upgrade ||
+            currentPhase == GamePhase.StageClear ||
+            currentPhase == GamePhase.GameOver)
+        {
+            SetHPUIVisible(false, false);
+        }
 
         switch (currentPhase)
         {
@@ -313,8 +323,7 @@ public class GameManager : MonoBehaviour
         if (commandUIRoot != null)
             commandUIRoot.SetActive(isVisible);
 
-        if (hpUIRoot != null)
-            hpUIRoot.SetActive(isVisible);
+        // hpUIRootの切り替えはここから外す
 
         if (comboUIRoot != null)
             comboUIRoot.SetActive(isVisible);
@@ -325,5 +334,14 @@ public class GameManager : MonoBehaviour
         if (currentPhase != GamePhase.Battle) return;
 
         currentPhase = GamePhase.BattlePreparation;
+    }
+
+    public void SetHPUIVisible(bool worldVisible, bool characterVisible)
+    {
+        if (worldHPBarFollower != null)
+            worldHPBarFollower.SetVisible(worldVisible);
+
+        if (characterHPUI != null)
+            characterHPUI.SetActive(characterVisible);
     }
 }

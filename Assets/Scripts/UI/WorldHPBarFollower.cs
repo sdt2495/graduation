@@ -32,6 +32,8 @@ public class WorldHPBarFollower : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (!isVisible) return;
+
         if (target == null || canvas == null || targetCamera == null)
             return;
 
@@ -46,8 +48,6 @@ public class WorldHPBarFollower : MonoBehaviour
             rectTransform.gameObject.SetActive(false);
             return;
         }
-
-        rectTransform.gameObject.SetActive(true);
 
         // Canvasの種類に応じて変換用カメラを切り替える
         Camera uiCamera = null;
@@ -70,6 +70,25 @@ public class WorldHPBarFollower : MonoBehaviour
         );
 
         rectTransform.localPosition = localPosition;
+
+        Debug.Log(
+    $"Target: {target.name}\n" +
+    $"Target Position: {target.position}\n" +
+    $"Camera Position: {targetCamera.transform.position}\n" +
+    $"Camera WorldToViewport: {targetCamera.WorldToViewportPoint(target.position)}"
+);
+
+
+        // Canvas基準の座標をワールド座標に変換してから、親基準の座標に変換
+        rectTransform.position = canvasRect.TransformPoint(localPosition);
+    }
+
+    private bool isVisible = true;
+
+    public void SetVisible(bool visible)
+    {
+        isVisible = visible;
+        rectTransform.gameObject.SetActive(visible);
     }
 
     public void SetTarget(Transform newTarget)

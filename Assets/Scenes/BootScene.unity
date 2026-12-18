@@ -632,6 +632,7 @@ MonoBehaviour:
   cri: 50
   san: 50
   tec: 50
+  sanRandomLine: 30
 --- !u!4 &889958741
 Transform:
   m_ObjectHideFlags: 0

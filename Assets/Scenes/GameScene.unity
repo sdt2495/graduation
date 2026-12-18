@@ -2325,11 +2325,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleCommandSlide
   characterImage: {fileID: 705675117}
   characterSlideDistance: 500
-  characterSlideDuration: 0.25
+  characterSlideDuration: 0.3
   characterBounceHeight: 30
   backgroundImage: {fileID: 1637156552}
   backgroundSlideDistance: 500
-  backgroundSlideDuration: 0.15
+  backgroundSlideDuration: 0.4
   backgroundBounceHeight: 30
   popScaleAmount: 0.08
   popDuration: 0.2

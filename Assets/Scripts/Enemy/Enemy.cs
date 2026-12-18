@@ -339,6 +339,14 @@ public class Enemy : MonoBehaviour
     }
 
     /// <summary>
+    /// 被弾エフェクトが再生中か
+    /// </summary>
+    public bool IsAttackEffectPlaying()
+    {
+        return attackEffectCoroutine != null;
+    }
+
+    /// <summary>
     /// 攻撃エフェクトの再生終了後に非表示にする
     /// </summary>
     private IEnumerator HideAttackEffect()

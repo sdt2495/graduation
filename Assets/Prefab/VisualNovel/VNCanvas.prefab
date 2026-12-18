@@ -409,7 +409,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -851,8 +851,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 2147483648
-  m_fontColor: {r: 0, g: 0, b: 0, a: 0.5019608}
+    rgba: 2155905152
+  m_fontColor: {r: 0.5019608, g: 0.5019608, b: 0.5019608, a: 0.5019608}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -972,8 +972,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0}
-  m_RaycastTarget: 1
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -981,7 +981,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: e277a6c91de2c304daba37dae1ae74b2, type: 3}
   m_Type: 0
-  m_PreserveAspect: 1
+  m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1092,12 +1092,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 4347882747233936186}
+  - {fileID: 1554119609648547215}
   - {fileID: 3112432309881540207}
   - {fileID: 3227468285506994328}
   - {fileID: 8834893225147253769}
   - {fileID: 4813991426961502821}
-  - {fileID: 4347882747233936186}
-  - {fileID: 1554119609648547215}
   m_Father: {fileID: 5159457089953178852}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1126,7 +1126,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1955,7 +1955,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3353,7 +3353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3502,7 +3502,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3643,7 +3643,7 @@ MonoBehaviour:
   choiceManager: {fileID: 5093755586583179123}
   vnContents: {fileID: 8153791627682857952}
   conversationCanvasGroup: {fileID: 3339017488158444767}
-  conversationFadeTime: 0.3
+  conversationFadeTime: 0.5
   nameText: {fileID: 7546472241831124107}
   messageUI: {fileID: 2653858455699904674}
   messageWindowImage: {fileID: 5123981046102443207}
@@ -3655,7 +3655,7 @@ MonoBehaviour:
   backLogButton: {fileID: 5840193302669481676}
   messageButton: {fileID: 6563960004006203540}
   normalButtonColor: {r: 1, g: 1, b: 1, a: 1}
-  activeButtonColor: {r: 0.42075467, g: 0.8156946, b: 1, a: 1}
+  activeButtonColor: {r: 1, g: 0, b: 0, a: 1}
   waitVoiceEnd: 1
   useQuotation: 0
   skipWhilePressed: 1
@@ -3677,19 +3677,19 @@ MonoBehaviour:
   messageText: {fileID: 1151892495271212664}
   fadeInCharacter: 1
   letterPop: 1
-  letterPopStartScale: 0.5
-  letterPopOvershootScale: 1.5
-  letterPopPeakPosition: 0.5
-  commaPauseMultiplier: 5
-  periodPauseMultiplier: 5
+  letterPopStartScale: 0.6
+  letterPopOvershootScale: 1.4
+  letterPopPeakPosition: 0.8
+  commaPauseMultiplier: 3
+  periodPauseMultiplier: 3
   wavy: 1
   wavyAmplitude: 5
   wavySpeed: 5
   shaky: 1
   shakyAmplitude: 3
-  shakySpeed: 20
-  shakyNoiseXScale: 10
-  shakyNoiseYScale: 20
+  shakySpeed: 25
+  shakyNoiseXScale: 15
+  shakyNoiseYScale: 25
   shakyNoiseMultiplier: 2
 --- !u!114 &3998339360751778813
 MonoBehaviour:

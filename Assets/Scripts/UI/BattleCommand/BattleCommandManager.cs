@@ -156,6 +156,8 @@ public class BattaleCommandManager : MonoBehaviour
 
         SetInitialFramePosition();
 
+        gameManager.SetHPUIVisible(false, true);
+
         // 選択コマンドのスライドアニメーション
         commandSlide.ShowCommand();
     }
@@ -188,6 +190,8 @@ public class BattaleCommandManager : MonoBehaviour
         // 矢印UIを表示
         commandUI.SetCommandUIVisible(true);
 
+        gameManager.SetHPUIVisible(true, true);
+
         // プレイヤーのコマンド入力を有効化
         player.SetCommandInput(true);
     }
@@ -216,6 +220,8 @@ public class BattaleCommandManager : MonoBehaviour
 
         // タイマーUIを非表示
         timerUI.SetActive(false);
+
+        gameManager.SetHPUIVisible(false, true);
 
         // 次の戦闘開始ボタンを表示
         battleCommandUI.SetActive(true);

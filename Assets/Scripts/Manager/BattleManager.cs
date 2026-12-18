@@ -184,8 +184,11 @@ public class BattleManager : MonoBehaviour
             yield return null;
         }
 
+        // Combo UIを非表示にする
+        gameManager.SetComboUIVisible(false);
+
         // プレイヤーが倒れていたら戦闘終了
-        if(player.IsDead())
+        if (player.IsDead())
         {
             EndBattle();
             yield break;
@@ -200,8 +203,6 @@ public class BattleManager : MonoBehaviour
         // タイマーUIを非表示
         timerUI.SetActive(false);
 
-        gameManager.SetHPUIVisible(true, true);
-
         // 生きている敵が1体ずつ順番に攻撃
         foreach (var e in spawner.GetAliveEnemies())
         {
@@ -215,12 +216,6 @@ public class BattleManager : MonoBehaviour
             // 途中でプレイヤーが倒れたら残りの敵は攻撃しない
             if (player.IsDead()) break;
         }
-
-        // HPの変化を確認できるよう少し待つ
-        yield return new WaitForSeconds(0.5f);
-
-        // その後HPUIを非表示にする
-        gameManager.SetHPUIVisible(false, false);
 
         // 敵の攻撃後にプレイヤーが倒れた場合も考慮
         if (player.IsDead())

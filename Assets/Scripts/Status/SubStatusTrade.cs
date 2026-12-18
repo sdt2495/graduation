@@ -21,6 +21,9 @@ public class SubStatusTrade : MonoBehaviour
     [Header("選択・確定UI")]
     public TradeSelectionUI selectionUI;
 
+    [Header("レーダー")]
+    public StatusRadar statusRadar;
+
     [Header("サブステータス6個")]
     public SubStatus[] statuses = new SubStatus[6];
 
@@ -38,10 +41,10 @@ public class SubStatusTrade : MonoBehaviour
             : 0;
 
     private readonly string[] defaultNames =
-    {
-        "CRD", "EVA", "LUK",
-        "CMB", "REV", "VAM"
-    };
+{
+    "CRD", "LUK", "CMB",
+    "REV", "VAM", "AMP"
+};
 
     private void Start()
     {
@@ -233,6 +236,22 @@ public class SubStatusTrade : MonoBehaviour
         {
             MoneyManager.Instance.UpdateMoneyUI();
         }
+        UpdateRadarFromSubStatuses();
+    }
+
+    private void UpdateRadarFromSubStatuses()
+    {
+        if (statusRadar == null || statuses == null || statuses.Length < 6)
+            return;
+
+        statusRadar.SetStatus(
+            statuses[0].value, // CRD
+            statuses[1].value, // LUK
+            statuses[2].value, // CMB
+            statuses[3].value, // REV
+            statuses[5].value, // AMP
+            statuses[4].value  // VAM
+        );
     }
 
     // ボタンにステータス名・値・価格を表示

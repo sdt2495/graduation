@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -35,7 +36,7 @@ public class TradeSelectionUI : MonoBehaviour
     public Button purchaseConfirmButton;
     public Button purchaseCancelButton;
     public Button purchaseCloseButton;
-    
+
     [Header("売却確認パネル")]
     public GameObject sellConfirmationPanel;
     public TMP_Text sellTitleText;
@@ -56,8 +57,7 @@ public class TradeSelectionUI : MonoBehaviour
     [Min(1)] public int maxSellAmount = 99;
 
     [Header("選択色")]
-    public Color selectedColor =
-        new Color(0.55f, 0.85f, 0.9f, 1f);
+    public Color selectedColor = new Color(0.55f, 0.85f, 0.9f, 1f);
 
     private Button selectedButton;
     private Action selectedAction;
@@ -75,21 +75,20 @@ public class TradeSelectionUI : MonoBehaviour
     private float selectedMaxValue = 100f;
 
     private Func<float> selectedValueProvider;
-
-    // レーダーチャートの予測値を更新する処理
     private Action<float> selectedPreviewUpdater;
 
     private readonly Dictionary<Button, Color> originalColors =
         new Dictionary<Button, Color>();
 
     public bool HasSelection => selectedButton != null;
-
     public static bool HasAnySelection { get; private set; }
+
+    private bool IsPurchase => selectedType == "購入";
+    private bool IsSell => selectedType == "売却";
 
     private void Awake()
     {
-        sellAmount = Mathf.Clamp(
-            initialSellAmount, 1, Mathf.Max(1, maxSellAmount));
+        sellAmount = Mathf.Max(1, initialSellAmount);
 
         if (purchaseConfirmationPanel != null)
             purchaseConfirmationPanel.SetActive(false);
@@ -106,41 +105,32 @@ public class TradeSelectionUI : MonoBehaviour
 
     private void Start()
     {
-        if (confirmButton != null)
-            confirmButton.onClick.AddListener(OpenConfirmation);
+        AddListener(confirmButton, ConfirmTrade);
+        AddListener(purchaseConfirmButton, ConfirmTrade);
+        AddListener(sellConfirmButton, ConfirmTrade);
 
-        if (purchaseConfirmButton != null)
-            purchaseConfirmButton.onClick.AddListener(ConfirmTrade);
+        AddListener(purchaseCancelButton, CloseConfirmation);
+        AddListener(purchaseCloseButton, CloseConfirmation);
+        AddListener(sellCancelButton, CloseConfirmation);
+        AddListener(sellCloseButton, CloseConfirmation);
 
-        if (sellConfirmButton != null)
-            sellConfirmButton.onClick.AddListener(ConfirmTrade);
+        AddListener(sellDecreaseAmountButton, DecreaseSellAmount);
+        AddListener(sellIncreaseAmountButton, IncreaseSellAmount);
 
-        if (purchaseCancelButton != null)
-            purchaseCancelButton.onClick.AddListener(CloseConfirmation);
-
-        if (purchaseCloseButton != null)
-            purchaseCloseButton.onClick.AddListener(CloseConfirmation);
-
-        if (sellCancelButton != null)
-            sellCancelButton.onClick.AddListener(CloseConfirmation);
-
-        if (sellCloseButton != null)
-            sellCloseButton.onClick.AddListener(CloseConfirmation);
-
-        if (sellDecreaseAmountButton != null)
-            sellDecreaseAmountButton.onClick.AddListener(DecreaseSellAmount);
-
-        if (sellIncreaseAmountButton != null)
-            sellIncreaseAmountButton.onClick.AddListener(IncreaseSellAmount);
-
-        if (tradeInfoConfirmButton != null)
-            tradeInfoConfirmButton.onClick.AddListener(ConfirmTrade);
-
-        if (tradeInfoCancelButton != null)
-            tradeInfoCancelButton.onClick.AddListener(CancelTradeInfo);
+        AddListener(tradeInfoConfirmButton, OpenConfirmation);
+        AddListener(tradeInfoCancelButton, CancelTradeInfo);
     }
 
-    // 既存のSelect呼び出しとの互換性を維持
+    private void AddListener(Button button, UnityEngine.Events.UnityAction action)
+    {
+        if (button == null)
+            return;
+
+        button.onClick.RemoveListener(action);
+        button.onClick.AddListener(action);
+    }
+
+    // 旧形式との互換性
     public void Select(
         Button button,
         string itemName,
@@ -152,21 +142,12 @@ public class TradeSelectionUI : MonoBehaviour
         string displayTitle = "")
     {
         Select(
-            button,
-            itemName,
-            tradeType,
-            action,
-            description,
-            valueChange,
-            price,
-            displayTitle,
-            50f,
-            10f,
-            100f
+            button, itemName, tradeType, action,
+            description, valueChange, price, displayTitle,
+            50f, 10f, 100f
         );
     }
 
-    // 最新のステータス値と予測更新処理を登録
     public void SelectLive(
         Button button,
         string itemName,
@@ -184,14 +165,9 @@ public class TradeSelectionUI : MonoBehaviour
             return;
 
         Select(
-            button,
-            itemName,
-            tradeType,
-            action,
-            description,
-            "",
-            price,
-            displayTitle,
+            button, itemName, tradeType, action,
+            description, "",
+            price, displayTitle,
             getCurrentValue(),
             amountPerTrade,
             maxValue
@@ -200,11 +176,11 @@ public class TradeSelectionUI : MonoBehaviour
         selectedValueProvider = getCurrentValue;
         selectedPreviewUpdater = previewUpdater;
 
-        // 選択時点でも現在の数量に合わせて予測値を更新
+        RefreshSelectedCurrentValue();
+        UpdateTradeInfo();
         UpdatePreview();
     }
 
-    // 実際の選択処理
     public void Select(
         Button button,
         string itemName,
@@ -229,15 +205,18 @@ public class TradeSelectionUI : MonoBehaviour
         selectedType = tradeType;
         selectedAction = action;
         selectedDescription = description;
-        selectedPrice = price;
+        selectedPrice = Mathf.Max(0, price);
         selectedDisplayTitle = displayTitle;
 
-        selectedCurrentValue = currentValue;
+        selectedCurrentValue = Mathf.Clamp(currentValue, 0f, Mathf.Max(0f, maxValue));
         selectedAmountPerTrade = Mathf.Max(0f, amountPerTrade);
         selectedMaxValue = Mathf.Max(0f, maxValue);
 
         selectedValueProvider = null;
         selectedPreviewUpdater = null;
+
+        sellAmount = Mathf.Clamp(
+            initialSellAmount, 1, Mathf.Max(1, maxSellAmount));
 
         HasAnySelection = true;
 
@@ -261,6 +240,31 @@ public class TradeSelectionUI : MonoBehaviour
         UpdateTradeInfo();
     }
 
+    private void RefreshSelectedCurrentValue()
+    {
+        if (selectedValueProvider == null)
+            return;
+
+        selectedCurrentValue = Mathf.Clamp(
+            selectedValueProvider(),
+            0f,
+            selectedMaxValue
+        );
+    }
+
+    private int GetMaxSellAmount()
+    {
+        if (selectedAmountPerTrade <= 0f || selectedCurrentValue <= 0f)
+            return 0;
+
+        int possible = Mathf.CeilToInt(
+            selectedCurrentValue / selectedAmountPerTrade
+        );
+
+        return Mathf.Clamp(
+            possible, 0, Mathf.Max(1, maxSellAmount));
+    }
+
     private void RestoreColor(Button button)
     {
         if (button == null || button.targetGraphic == null)
@@ -275,90 +279,69 @@ public class TradeSelectionUI : MonoBehaviour
         if (confirmButtonText == null)
             return;
 
-        string actionName =
-            selectedType == "購入" ? "購入する" : "売却する";
-
-        confirmButtonText.text = selectedName + "を" + actionName;
+        confirmButtonText.text =
+            selectedName + (IsPurchase ? "を購入する" : "を売却する");
     }
 
     public void OpenConfirmation()
     {
-        Debug.Log("OpenConfirmation が呼ばれた");
-
         if (!HasSelection || selectedAction == null)
-        {
-            Debug.LogWarning("選択情報がありません");
             return;
-        }
 
-        Debug.Log("選択情報OK。購入確認パネルを開きます");
-
-        if (selectedValueProvider != null)
-            selectedCurrentValue = selectedValueProvider();
-
-        bool isPurchase = selectedType == "購入";
-
-        Debug.Log("選択した取引タイプ：" + selectedType);
-        Debug.Log("購入パネル参照：" + purchaseConfirmationPanel);
-        Debug.Log("購入パネルを表示する設定：" + isPurchase);
+        RefreshSelectedCurrentValue();
 
         if (purchaseConfirmationPanel != null)
-            purchaseConfirmationPanel.SetActive(isPurchase);
-
-        if (purchaseConfirmationPanel != null)
-        {
-            Debug.Log("購入パネルのActiveSelf：" +
-                      purchaseConfirmationPanel.activeSelf);
-        }
+            purchaseConfirmationPanel.SetActive(IsPurchase);
 
         if (sellConfirmationPanel != null)
-            sellConfirmationPanel.SetActive(!isPurchase);
+            sellConfirmationPanel.SetActive(IsSell);
 
-        if (isPurchase)
+        if (IsPurchase)
         {
+            float after = Mathf.Min(
+                selectedMaxValue,
+                selectedCurrentValue + selectedAmountPerTrade
+            );
+
             if (purchaseTitleText != null)
                 purchaseTitleText.text = "ステータスを購入";
 
             if (purchaseItemTitleText != null)
-                purchaseItemTitleText.text =
-                    string.IsNullOrEmpty(selectedDisplayTitle)
-                    ? selectedName
-                    : selectedDisplayTitle;
+                purchaseItemTitleText.text = string.IsNullOrEmpty(selectedDisplayTitle)
+                    ? selectedName : selectedDisplayTitle;
 
             if (purchaseDescriptionText != null)
                 purchaseDescriptionText.text = selectedDescription;
 
             if (purchaseValueChangeText != null)
-            {
-                float after = Mathf.Min(
-                    selectedMaxValue,
-                    selectedCurrentValue + selectedAmountPerTrade);
-
                 purchaseValueChangeText.text =
                     $"{selectedCurrentValue:0.##} → {after:0.##}";
-            }
 
             if (purchasePriceLabelText != null)
                 purchasePriceLabelText.text = "必要 Gold";
 
             if (purchasePriceText != null)
-                purchasePriceText.text =
-                    selectedPrice.ToString("N0") + " G";
+                purchasePriceText.text = selectedPrice.ToString("N0") + " G";
 
-            // 購入時の予測値
-            if (selectedPreviewUpdater != null)
-            {
-                float after = Mathf.Min(
-                    selectedMaxValue,
-                    selectedCurrentValue + selectedAmountPerTrade);
+            if (purchaseConfirmButton != null)
+                purchaseConfirmButton.interactable =
+                    selectedAmountPerTrade > 0f &&
+                    selectedCurrentValue < selectedMaxValue;
 
-                selectedPreviewUpdater(after);
-            }
+            UpdatePreview();
         }
-        else
+        else if (IsSell)
         {
+            int maxSell = GetMaxSellAmount();
+
+            if (maxSell <= 0)
+            {
+                CloseConfirmation();
+                return;
+            }
+
             sellAmount = Mathf.Clamp(
-                initialSellAmount, 1, Mathf.Max(1, maxSellAmount));
+                initialSellAmount, 1, maxSell);
 
             UpdateSellPanel();
         }
@@ -372,14 +355,45 @@ public class TradeSelectionUI : MonoBehaviour
 
     private void UpdateSellPanel()
     {
+        RefreshSelectedCurrentValue();
+
+        int maxSell = GetMaxSellAmount();
+
+        if (maxSell <= 0)
+        {
+            sellAmount = 0;
+
+            if (sellAmountText != null)
+                sellAmountText.text = "×0";
+
+            if (sellValueChangeText != null)
+                sellValueChangeText.text =
+                    $"{selectedCurrentValue:0.##} → {selectedCurrentValue:0.##}";
+
+            if (sellGoldText != null)
+                sellGoldText.text = "+ 0 G";
+
+            if (sellConfirmButton != null)
+                sellConfirmButton.interactable = false;
+
+            if (sellDecreaseAmountButton != null)
+                sellDecreaseAmountButton.interactable = false;
+
+            if (sellIncreaseAmountButton != null)
+                sellIncreaseAmountButton.interactable = false;
+
+            UpdatePreview();
+            return;
+        }
+
+        sellAmount = Mathf.Clamp(sellAmount, 1, maxSell);
+
         if (sellTitleText != null)
             sellTitleText.text = "SELL / " + selectedName;
 
         if (sellItemTitleText != null)
-            sellItemTitleText.text =
-                string.IsNullOrEmpty(selectedDisplayTitle)
-                ? selectedName
-                : selectedDisplayTitle;
+            sellItemTitleText.text = string.IsNullOrEmpty(selectedDisplayTitle)
+                ? selectedName : selectedDisplayTitle;
 
         if (sellDescriptionText != null)
             sellDescriptionText.text = selectedDescription;
@@ -387,16 +401,15 @@ public class TradeSelectionUI : MonoBehaviour
         if (sellAmountText != null)
             sellAmountText.text = "×" + sellAmount;
 
-        float decrease = selectedAmountPerTrade * sellAmount;
-
+        // 最後の売却は、残量が売却量未満なら残量だけ減る
         float after = Mathf.Max(
-            0f, selectedCurrentValue - decrease);
+            0f,
+            selectedCurrentValue - selectedAmountPerTrade * sellAmount
+        );
 
         if (sellValueChangeText != null)
-        {
             sellValueChangeText.text =
                 $"{selectedCurrentValue:0.##} → {after:0.##}";
-        }
 
         long totalGold = (long)selectedPrice * sellAmount;
 
@@ -404,23 +417,17 @@ public class TradeSelectionUI : MonoBehaviour
             sellGoldLabelText.text = "獲得 Gold";
 
         if (sellGoldText != null)
-            sellGoldText.text =
-                "+ " + totalGold.ToString("N0") + " G";
+            sellGoldText.text = "+ " + totalGold.ToString("N0") + " G";
 
         if (sellDecreaseAmountButton != null)
             sellDecreaseAmountButton.interactable = sellAmount > 1;
 
         if (sellIncreaseAmountButton != null)
-        {
-            float nextDecrease =
-                selectedAmountPerTrade * (sellAmount + 1);
+            sellIncreaseAmountButton.interactable = sellAmount < maxSell;
 
-            sellIncreaseAmountButton.interactable =
-                sellAmount < Mathf.Max(1, maxSellAmount)
-                && nextDecrease < selectedCurrentValue;
-        }
+        if (sellConfirmButton != null)
+            sellConfirmButton.interactable = selectedAction != null;
 
-        // ★ 数量に応じた売却後の値をレーダーチャートへ反映
         UpdatePreview();
     }
 
@@ -429,20 +436,23 @@ public class TradeSelectionUI : MonoBehaviour
         if (selectedPreviewUpdater == null)
             return;
 
+        RefreshSelectedCurrentValue();
+
         float after;
 
-        if (selectedType == "売却")
+        if (IsSell)
         {
             after = Mathf.Max(
                 0f,
-                selectedCurrentValue -
-                selectedAmountPerTrade * sellAmount);
+                selectedCurrentValue - selectedAmountPerTrade * sellAmount
+            );
         }
-        else if (selectedType == "購入")
+        else if (IsPurchase)
         {
             after = Mathf.Min(
                 selectedMaxValue,
-                selectedCurrentValue + selectedAmountPerTrade);
+                selectedCurrentValue + selectedAmountPerTrade
+            );
         }
         else
         {
@@ -454,28 +464,23 @@ public class TradeSelectionUI : MonoBehaviour
 
     private void DecreaseSellAmount()
     {
-        if (selectedType != "売却")
+        if (!IsSell || sellAmount <= 1)
             return;
 
-        if (sellAmount > 1)
-        {
-            sellAmount--;
-            UpdateSellPanel();
-        }
+        sellAmount--;
+        UpdateSellPanel();
     }
 
     private void IncreaseSellAmount()
     {
-        if (selectedType != "売却")
+        if (!IsSell)
             return;
 
-        if (sellAmount >= Mathf.Max(1, maxSellAmount))
-            return;
+        RefreshSelectedCurrentValue();
 
-        float nextDecrease =
-            selectedAmountPerTrade * (sellAmount + 1);
+        int maxSell = GetMaxSellAmount();
 
-        if (nextDecrease >= selectedCurrentValue)
+        if (sellAmount >= maxSell)
             return;
 
         sellAmount++;
@@ -496,11 +501,8 @@ public class TradeSelectionUI : MonoBehaviour
             backgroundUI.blocksRaycasts = true;
         }
 
-        // キャンセル時は予測表示を解除
         if (selectedPreviewUpdater != null)
-        {
             selectedPreviewUpdater(float.NaN);
-        }
     }
 
     public void ConfirmTrade()
@@ -508,18 +510,27 @@ public class TradeSelectionUI : MonoBehaviour
         if (selectedAction == null)
             return;
 
-        Action action = selectedAction;
-        bool isSell = selectedType == "売却";
-        int amount = sellAmount;
+        RefreshSelectedCurrentValue();
 
-        CloseConfirmation();
+        bool isSell = IsSell;
 
         if (isSell)
         {
-            for (int i = 0; i < amount; i++)
-                action.Invoke();
+            int maxSell = GetMaxSellAmount();
+
+            if (maxSell <= 0)
+                return;
+
+            sellAmount = Mathf.Clamp(sellAmount, 1, maxSell);
         }
-        else
+
+        Action action = selectedAction;
+        int repeatCount = isSell ? sellAmount : 1;
+
+        CloseConfirmation();
+
+        // 購入は1回、売却は選択した回数だけ実行
+        for (int i = 0; i < repeatCount; i++)
         {
             action.Invoke();
         }
@@ -532,7 +543,6 @@ public class TradeSelectionUI : MonoBehaviour
         if (selectedButton != null)
             RestoreColor(selectedButton);
 
-        // 予測表示を解除
         if (selectedPreviewUpdater != null)
             selectedPreviewUpdater(float.NaN);
 
@@ -545,7 +555,6 @@ public class TradeSelectionUI : MonoBehaviour
         selectedType = "";
         selectedDescription = "";
         selectedDisplayTitle = "";
-
         selectedPrice = 0;
 
         HasAnySelection = false;
@@ -555,7 +564,11 @@ public class TradeSelectionUI : MonoBehaviour
 
         if (confirmButtonText != null)
             confirmButtonText.text = "選択してください";
+
+        if (tradeInfoPanel != null)
+            tradeInfoPanel.SetActive(false);
     }
+
     public void CancelTradeInfo()
     {
         if (tradeInfoPanel != null)
@@ -573,15 +586,15 @@ public class TradeSelectionUI : MonoBehaviour
         if (tradeInfoTitleText != null)
         {
             tradeInfoTitleText.text =
-                selectedName + (selectedType == "購入" ? " 購入" : " 売却");
+                selectedName + (IsPurchase ? " 購入" : " 売却");
         }
 
         float amount = selectedAmountPerTrade;
 
-        if (selectedType == "売却")
+        if (IsSell)
             amount *= sellAmount;
 
-        float afterValue = selectedType == "購入"
+        float afterValue = IsPurchase
             ? Mathf.Min(selectedMaxValue, selectedCurrentValue + amount)
             : Mathf.Max(0f, selectedCurrentValue - amount);
 
@@ -593,18 +606,18 @@ public class TradeSelectionUI : MonoBehaviour
 
         if (tradeInfoPriceText != null)
         {
-            int totalPrice = selectedType == "売却"
-                ? selectedPrice * sellAmount
+            long totalPrice = IsSell
+                ? (long)selectedPrice * sellAmount
                 : selectedPrice;
 
-            string label = selectedType == "購入"
-                ? "必要 Gold："
-                : "獲得 Gold：";
+            string label = IsPurchase ? "必要 Gold：" : "獲得 Gold：";
 
-            tradeInfoPriceText.text = label + totalPrice.ToString("N0") + " G";
+            tradeInfoPriceText.text =
+                label + totalPrice.ToString("N0") + " G";
         }
     }
 }
+
 
 
 

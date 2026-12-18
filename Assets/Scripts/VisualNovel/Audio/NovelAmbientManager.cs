@@ -39,7 +39,7 @@ public class NovelAmbientManager : MonoBehaviour
             return;
 
         // í‚é~
-        if (ambientName == "STOP")
+        if (ambientName == "NONE")
         {
             StopAmbient();
             return;

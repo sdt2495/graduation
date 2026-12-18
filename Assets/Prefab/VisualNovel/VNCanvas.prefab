@@ -3517,7 +3517,7 @@ MonoBehaviour:
   backLogButton: {fileID: 5840193302669481676}
   messageButton: {fileID: 6563960004006203540}
   normalButtonColor: {r: 1, g: 1, b: 1, a: 1}
-  activeButtonColor: {r: 0, g: 0.8078432, b: 0.8196079, a: 1}
+  activeButtonColor: {r: 0.42075467, g: 0.8156946, b: 1, a: 1}
   waitVoiceEnd: 1
   useQuotation: 0
   skipWhilePressed: 1
@@ -3769,16 +3769,16 @@ MonoBehaviour:
   systemVolume: 1
   textSE: {fileID: 0}
   nextLineSE: {fileID: 0}
-  autoOnSE: {fileID: 8300000, guid: 96502e56beeb373458b5db2e29ea3491, type: 3}
-  autoOffSE: {fileID: 8300000, guid: 2e9715f553aded144911065a0043c62b, type: 3}
-  skipOnSE: {fileID: 8300000, guid: 96502e56beeb373458b5db2e29ea3491, type: 3}
-  skipOffSE: {fileID: 8300000, guid: 2e9715f553aded144911065a0043c62b, type: 3}
-  backLogOpenSE: {fileID: 8300000, guid: 96502e56beeb373458b5db2e29ea3491, type: 3}
-  backLogCloseSE: {fileID: 8300000, guid: 2e9715f553aded144911065a0043c62b, type: 3}
-  messageShowSE: {fileID: 8300000, guid: 96502e56beeb373458b5db2e29ea3491, type: 3}
-  messageHideSE: {fileID: 8300000, guid: 2e9715f553aded144911065a0043c62b, type: 3}
-  decideSE: {fileID: 8300000, guid: 96502e56beeb373458b5db2e29ea3491, type: 3}
-  cancelSE: {fileID: 8300000, guid: 96502e56beeb373458b5db2e29ea3491, type: 3}
+  autoOnSE: {fileID: 8300000, guid: 5a0d3776c0891ea469804d3ee62c3b1e, type: 3}
+  autoOffSE: {fileID: 0}
+  skipOnSE: {fileID: 8300000, guid: 5a0d3776c0891ea469804d3ee62c3b1e, type: 3}
+  skipOffSE: {fileID: 0}
+  backLogOpenSE: {fileID: 8300000, guid: 5a0d3776c0891ea469804d3ee62c3b1e, type: 3}
+  backLogCloseSE: {fileID: 0}
+  messageShowSE: {fileID: 0}
+  messageHideSE: {fileID: 0}
+  decideSE: {fileID: 8300000, guid: 5a0d3776c0891ea469804d3ee62c3b1e, type: 3}
+  cancelSE: {fileID: 8300000, guid: 5a0d3776c0891ea469804d3ee62c3b1e, type: 3}
 --- !u!114 &925432353001495163
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3821,7 +3821,7 @@ MonoBehaviour:
   sourceA: {fileID: 7078015082077042326}
   sourceB: {fileID: 2576498523306277148}
   bgmVolume: 0.3
-  fadeTime: 1
+  fadeTime: 0.5
 --- !u!114 &694857111612693393
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3835,7 +3835,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NovelAmbientManager
   audioSource: {fileID: 797127796163551506}
-  ambientVolume: 1
+  ambientVolume: 0.8
 --- !u!1 &9105006507975641315
 GameObject:
   m_ObjectHideFlags: 0

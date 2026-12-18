@@ -134,7 +134,7 @@ public class BattaleCommandManager : MonoBehaviour
         slideTimer = 0f;
         isSliding = true;
 
-        UpdateSelectionScale();
+        commandSlide.SetSelectedCommand(selectCommandIndex);
     }
 
     /// <summary>

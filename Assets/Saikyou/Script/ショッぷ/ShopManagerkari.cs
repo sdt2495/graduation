@@ -36,10 +36,22 @@ public class ShopManagerkari : MonoBehaviour
     private Vector2[] originalPositions;
     private Outline[] buttonOutlines;
 
-    public GameObject confirmButton;
+    [Header("確認パネル")]
+    public GameObject newPanel;
 
-    [Header("購入確認画面")]
-    public GameObject confirmPanel;
+    [Header("かりのすてーたすぱねる")]
+    public GameObject statusPanelkari;
+
+    [Header("ボタン切り替え")]
+    public GameObject firstButton;
+    public GameObject secondButton;
+
+    [Header("時間制限付きパネル")]
+    public GameObject timedPanel;
+    public float displayTime = 2f;
+
+    [Header("購入商品表示")]
+    public TMP_Text purchasedItemNameText;
 
     private string[] itemNames =
     {
@@ -89,8 +101,7 @@ public class ShopManagerkari : MonoBehaviour
         shopPanel.SetActive(false);
         purchaseButton.interactable = false;
 
-        // 確認ボタンを最初は非表示
-        confirmButton.SetActive(false);
+        newPanel.SetActive(false);
 
         UpdateCoinText();
 
@@ -138,7 +149,6 @@ public class ShopManagerkari : MonoBehaviour
 
     void GenerateShop()
     {
-        confirmButton.SetActive(false);
 
         hasRerolled = false;
         rerollButton.interactable = true;
@@ -231,6 +241,9 @@ public class ShopManagerkari : MonoBehaviour
         int effect = currentEffects[selectedIndex];
         int price = prices[effect];
 
+        // 購入した商品の名前を保存
+        string purchasedName = itemNames[effect];
+
         if (coins < price)
         {
             selectedText.text = "コインが足りません！";
@@ -311,13 +324,19 @@ public class ShopManagerkari : MonoBehaviour
 
         selectedText.text = "購入完了！";
 
-        confirmButton.SetActive(false);
-
         selectedIndex = -1;
         purchaseButton.interactable = false;
 
 
         UpdateCoinText();
+
+        // 購入した商品名を表示
+        purchasedItemNameText.text = purchasedName;
+
+        // パネルを表示
+        StopCoroutine("HideTimedPanel");
+        timedPanel.SetActive(true);
+        StartCoroutine(HideTimedPanel());
 
         Debug.Log("購入成功！");
     }
@@ -432,16 +451,48 @@ public class ShopManagerkari : MonoBehaviour
         StartCoroutine(MoveButton(index));
     }
 
-    public void OpenConfirmPanel()
+    public void OpenNewPanel()
     {
-        if (selectedIndex == -1)
-            return;
-
-        confirmPanel.SetActive(true);
+        newPanel.SetActive(true);
     }
 
-    public void BackToShop()
+    public void CloseNewPanel()
     {
-        confirmPanel.SetActive(false);
+        newPanel.SetActive(false);
+    }
+
+    public void OpenOnlyNewPanel()
+    {
+        // すべてのパネルを閉じる
+        shopPanel.SetActive(false);
+        newPanel.SetActive(false);
+
+        // 新しいパネルだけ開く
+        statusPanelkari.SetActive(true);
+    }
+
+    public void ChangeButton()
+    {
+        // 最初のボタンを消す
+        firstButton.SetActive(false);
+
+        // 新しいボタンを表示
+        secondButton.SetActive(true);
+    }
+
+    public void ShowTimedPanel()
+    {
+        StopCoroutine("HideTimedPanel");
+
+        timedPanel.SetActive(true);
+
+        StartCoroutine(HideTimedPanel());
+    }
+
+    IEnumerator HideTimedPanel()
+    {
+        yield return new WaitForSeconds(displayTime);
+
+        timedPanel.SetActive(false);
     }
 }

@@ -1,6 +1,20 @@
+
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using System;
+
+[System.Serializable]
+public class CommandItemData
+{
+    public RectTransform rectTransform;
+
+    public Sprite normalSprite;
+    public Sprite selectedSprite;
+
+    [HideInInspector]
+    public Vector3 originalScale;
+}
 
 public class BattleCommandSlide : MonoBehaviour
 {
@@ -23,56 +37,61 @@ public class BattleCommandSlide : MonoBehaviour
     private Vector2 backgroundTargetPosition;
 
     [Header("コマンドUI")]
-    [SerializeField] private RectTransform[] commandItems;
+    [SerializeField] private CommandItemData[] commandItems;
     [SerializeField] private float commandSlideDistance = 500f;
     [SerializeField] private float commandSlideDuration = 0.4f;
 
     [Header("コマンド登場間隔")]
     [SerializeField] private float commandStaggerDelay = 0.05f;
 
+    [Header("選択中の拡大")]
+    [SerializeField] private float selectedScaleMultiplier = 1.15f;
+    [SerializeField] private float selectionScaleDuration = 0.15f;
+
     [Header("スライド調整")]
     [SerializeField] private float slideEase = 3f;
 
-    [Header("選択フレーム")]
-    [SerializeField] private RectTransform selectFrame;
-
-    private Vector2 selectFrameTargetPosition;
     private Vector2 characterTargetPosition;
     private Vector2[] commandTargetPositions;
 
+    private int currentSelectedIndex = -1;
+    private Coroutine[] scaleCoroutines;
+
+    private Vector3 characterOriginalScale;
+    private Vector3 backgroundOriginalScale;
+
     private void Start()
     {
-        // 選択フレームの最終位置を保存
-        selectFrameTargetPosition = selectFrame.anchoredPosition;
-
-        // 選択フレームを左側に移動
-        selectFrame.anchoredPosition =
-            selectFrameTargetPosition + Vector2.left * commandSlideDistance;
-
-        // キャラクター画像の最終位置を保存
         characterTargetPosition = characterImage.anchoredPosition;
-
-        // 背景画像の最終位置を保存
         backgroundTargetPosition = backgroundImage.anchoredPosition;
 
-        // 背景画像を画面下に移動
+        // Inspectorで設定したスケールを保存
+        characterOriginalScale = characterImage.localScale;
+        backgroundOriginalScale = backgroundImage.localScale;
+
+        characterTargetPosition = characterImage.anchoredPosition;
+        backgroundTargetPosition = backgroundImage.anchoredPosition;
+
         backgroundImage.anchoredPosition =
             backgroundTargetPosition + Vector2.down * backgroundSlideDistance;
 
-        // キャラクター画像を画面下に移動
         characterImage.anchoredPosition =
             characterTargetPosition + Vector2.down * characterSlideDistance;
 
-        // コマンドの最終位置を保存
         commandTargetPositions = new Vector2[commandItems.Length];
+        scaleCoroutines = new Coroutine[commandItems.Length];
 
-        // 各コマンドを左側に移動
         for (int i = 0; i < commandItems.Length; i++)
         {
-            commandTargetPositions[i] = commandItems[i].anchoredPosition;
+            RectTransform rect = commandItems[i].rectTransform;
 
-            commandItems[i].anchoredPosition =
+            commandTargetPositions[i] = rect.anchoredPosition;
+            commandItems[i].originalScale = rect.localScale;
+
+            rect.anchoredPosition =
                 commandTargetPositions[i] + Vector2.left * commandSlideDistance;
+
+            SetCommandSprite(i, false);
         }
     }
 
@@ -83,32 +102,33 @@ public class BattleCommandSlide : MonoBehaviour
     {
         StopAllCoroutines();
 
-        // キャラクター画像を初期位置に戻す
+        currentSelectedIndex = -1;
+
+        characterImage.localScale = characterOriginalScale;
+        backgroundImage.localScale = backgroundOriginalScale;
+
         characterImage.anchoredPosition =
             characterTargetPosition + Vector2.down * characterSlideDistance;
 
-        // 選択フレームを初期位置に戻す
-        selectFrame.anchoredPosition =
-            selectFrameTargetPosition + Vector2.left * commandSlideDistance;
-
-        // 背景画像を初期位置に戻す
         backgroundImage.anchoredPosition =
             backgroundTargetPosition + Vector2.down * backgroundSlideDistance;
 
-        // 各コマンドを初期位置に戻す
         for (int i = 0; i < commandItems.Length; i++)
         {
-            commandItems[i].anchoredPosition =
+            commandItems[i].rectTransform.localScale =
+                commandItems[i].originalScale;
+
+            commandItems[i].rectTransform.anchoredPosition =
                 commandTargetPositions[i] + Vector2.left * commandSlideDistance;
+
+            SetCommandSprite(i, false);
         }
 
         StartCoroutine(ShowSequence());
     }
 
-
     private IEnumerator ShowSequence()
     {
-        // ① 背景画像を表示開始
         StartCoroutine(
             SlideInWithBounce(
                 backgroundImage,
@@ -119,7 +139,6 @@ public class BattleCommandSlide : MonoBehaviour
             )
         );
 
-        // ② 少し遅れてキャラクター画像を表示
         yield return new WaitForSeconds(0.08f);
 
         yield return StartCoroutine(
@@ -131,28 +150,20 @@ public class BattleCommandSlide : MonoBehaviour
                 characterBounceHeight,
                 () =>
                 {
-                    // キャラクターが頂点に到達したら1つ目を表示
                     if (commandItems.Length > 0)
                     {
                         StartCoroutine(
                             SlideIn(
-                                commandItems[0],
+                                commandItems[0].rectTransform,
                                 commandTargetPositions[0],
                                 commandTargetPositions[0] + Vector2.left * commandSlideDistance,
                                 commandSlideDuration
                             )
                         );
 
-                        StartCoroutine(
-                            SlideIn(
-                                selectFrame,
-                                selectFrameTargetPosition,
-                                selectFrameTargetPosition + Vector2.left * commandSlideDistance,
-                                commandSlideDuration
-                            )
-                        );
+                        // 最初のコマンドを選択状態にする
+                        SetSelectedCommand(0);
 
-                        // 少し遅れて2つ目を表示
                         StartCoroutine(ShowSecondCommand());
                     }
                 }
@@ -160,6 +171,104 @@ public class BattleCommandSlide : MonoBehaviour
         );
     }
 
+    /// <summary>
+    /// 選択中のコマンドを変更する
+    /// </summary>
+    public void SetSelectedCommand(int index)
+    {
+        if (index < 0 || index >= commandItems.Length)
+            return;
+
+        if (currentSelectedIndex == index)
+            return;
+
+        // 前の選択を解除
+        if (currentSelectedIndex >= 0)
+        {
+            SetCommandSprite(currentSelectedIndex, false);
+            StartScaleAnimation(currentSelectedIndex, false);
+        }
+
+        // 新しいコマンドを選択
+        currentSelectedIndex = index;
+
+        SetCommandSprite(currentSelectedIndex, true);
+        StartScaleAnimation(currentSelectedIndex, true);
+    }
+
+    /// <summary>
+    /// コマンド画像を切り替える
+    /// </summary>
+    private void SetCommandSprite(int index, bool selected)
+    {
+        Image image = commandItems[index].rectTransform.GetComponent<Image>();
+
+        if (image == null)
+            return;
+
+        image.sprite = selected
+            ? commandItems[index].selectedSprite
+            : commandItems[index].normalSprite;
+    }
+
+    /// <summary>
+    /// 選択状態に応じて拡大・縮小する
+    /// </summary>
+    private void StartScaleAnimation(int index, bool selected)
+    {
+        if (scaleCoroutines[index] != null)
+        {
+            StopCoroutine(scaleCoroutines[index]);
+        }
+
+        scaleCoroutines[index] =
+            StartCoroutine(ScaleCommand(index, selected));
+    }
+
+    private IEnumerator ScaleCommand(int index, bool selected)
+    {
+        RectTransform rect = commandItems[index].rectTransform;
+
+        Vector3 startScale = rect.localScale;
+
+        Vector3 targetScale = selected
+            ? commandItems[index].originalScale * selectedScaleMultiplier
+            : commandItems[index].originalScale;
+
+        float time = 0f;
+
+        while (time < selectionScaleDuration)
+        {
+            time += Time.deltaTime;
+
+            float t = Mathf.Clamp01(time / selectionScaleDuration);
+            t = Mathf.SmoothStep(0f, 1f, t);
+
+            rect.localScale = Vector3.Lerp(startScale, targetScale, t);
+
+            yield return null;
+        }
+
+        rect.localScale = targetScale;
+        scaleCoroutines[index] = null;
+    }
+
+    private IEnumerator ShowSecondCommand()
+    {
+        yield return new WaitForSeconds(commandStaggerDelay);
+
+        if (commandItems.Length > 1)
+        {
+            yield return StartCoroutine(
+                SlideIn(
+                    commandItems[1].rectTransform,
+                    commandTargetPositions[1],
+                    commandTargetPositions[1] + Vector2.left * commandSlideDistance,
+                    commandSlideDuration
+                )
+            );
+        }
+    }
 
     /// <summary>
     /// ぽよんと跳ねる動きをつけてスライド表示する
@@ -174,16 +283,13 @@ public class BattleCommandSlide : MonoBehaviour
     {
         float time = 0f;
 
-        // 元の大きさを保存
         Vector3 originalScale = target.localScale;
 
-        // 目標位置より少し上を一時的な到着地点にする
         Vector2 overshootPosition =
             targetPosition + Vector2.up * bounceHeight;
 
         target.anchoredPosition = startPosition;
 
-        // ① 下から勢いよく飛び込む
         float moveDuration = duration * 0.8f;
 
         while (time < moveDuration)
@@ -191,8 +297,6 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / moveDuration);
-
-            // 勢いよく目標位置を通り越す
             float easedT = 1f - Mathf.Pow(1f - t, 3f);
 
             target.anchoredPosition =
@@ -203,10 +307,8 @@ public class BattleCommandSlide : MonoBehaviour
 
         target.anchoredPosition = overshootPosition;
 
-        // ★ 頂点に到達したタイミングでコマンドを表示
         onReachTop?.Invoke();
 
-        // ② 少し下がって目標位置に着地
         time = 0f;
 
         float settleDuration = duration * 0.2f;
@@ -216,8 +318,6 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / settleDuration);
-
-            // 徐々に減速して着地
             t = Mathf.SmoothStep(0f, 1f, t);
 
             target.anchoredPosition =
@@ -228,7 +328,6 @@ public class BattleCommandSlide : MonoBehaviour
 
         target.anchoredPosition = targetPosition;
 
-        // ③ 着地後にぽよんと弾む
         time = 0f;
 
         while (time < popDuration)
@@ -237,7 +336,6 @@ public class BattleCommandSlide : MonoBehaviour
 
             float t = Mathf.Clamp01(time / popDuration);
 
-            // 一度少し縮んでから元の大きさに戻す
             float scaleOffset =
                 -Mathf.Sin(t * Mathf.PI) * popScaleAmount;
 
@@ -246,11 +344,9 @@ public class BattleCommandSlide : MonoBehaviour
             yield return null;
         }
 
-        // 最終状態を元に戻す
         target.localScale = originalScale;
         target.anchoredPosition = targetPosition;
     }
-
 
     /// <summary>
     /// 通常のスライド表示
@@ -270,8 +366,6 @@ public class BattleCommandSlide : MonoBehaviour
             time += Time.deltaTime;
 
             float t = Mathf.Clamp01(time / duration);
-
-            // 最初は速く、目標位置に近づくほど遅くする
             t = 1f - Mathf.Pow(1f - t, slideEase);
 
             target.anchoredPosition =
@@ -281,22 +375,5 @@ public class BattleCommandSlide : MonoBehaviour
         }
 
         target.anchoredPosition = targetPosition;
-    }
-
-    private IEnumerator ShowSecondCommand()
-    {
-        yield return new WaitForSeconds(commandStaggerDelay);
-
-        if (commandItems.Length > 1)
-        {
-            yield return StartCoroutine(
-                SlideIn(
-                    commandItems[1],
-                    commandTargetPositions[1],
-                    commandTargetPositions[1] + Vector2.left * commandSlideDistance,
-                    commandSlideDuration
-                )
-            );
-        }
     }
 }

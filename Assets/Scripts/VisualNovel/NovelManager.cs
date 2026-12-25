@@ -143,7 +143,8 @@ public class NovelManager : MonoBehaviour
     [SerializeField] private bool useQuotation = false;
 
     [Header("Skip Settings")]
-    [SerializeField] private bool skipWhilePressed = true; // true：長押し / false：切替
+    [SerializeField] private bool skipWhilePressed = true; // true：スキップは長押し中のみ / false：スキップは切替
+    private bool skipButtonToggled = false; // ボクリックによるスキップ切替状態
 
     [Header("──────────────────────────────")]
     [Header("スキップモード中の待機時間")]
@@ -270,6 +271,7 @@ public class NovelManager : MonoBehaviour
         novelActionMap.Disable();
 
         // Auto / Skip解除
+        skipButtonToggled = false;
         SetAutoMode(false);
         SetSkipMode(false);
 
@@ -617,10 +619,15 @@ public class NovelManager : MonoBehaviour
         // スキップモード
         if (skipWhilePressed)
         {
-            SetSkipMode(novelActionMap.FindAction("Skip").IsPressed());
+            // キー入力は押している間だけ有効
+            bool isSkipKeyPressed = novelActionMap.FindAction("Skip").IsPressed();
+
+            // ボタン切替がON、またはキーを押している間はスキップ
+            SetSkipMode(skipButtonToggled || isSkipKeyPressed);
         }
         else
         {
+            // キー入力も切替式
             if (novelActionMap.FindAction("Skip").WasPressedThisFrame())
             {
                 OnClickSkipButton();
@@ -1630,7 +1637,8 @@ public class NovelManager : MonoBehaviour
     /// </summary>
     public void OnClickSkipButton()
     {
-        SetSkipMode(!IsSkipMode);
+        skipButtonToggled = !IsSkipMode;
+        SetSkipMode(skipButtonToggled);
     }
 
     /// <summary>

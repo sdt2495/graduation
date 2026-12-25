@@ -3655,7 +3655,7 @@ MonoBehaviour:
   backLogButton: {fileID: 5840193302669481676}
   messageButton: {fileID: 6563960004006203540}
   normalButtonColor: {r: 1, g: 1, b: 1, a: 1}
-  activeButtonColor: {r: 1, g: 0, b: 0, a: 1}
+  activeButtonColor: {r: 1, g: 1, b: 1, a: 1}
   waitVoiceEnd: 1
   useQuotation: 0
   skipWhilePressed: 1
@@ -4023,6 +4023,10 @@ PrefabInstance:
       propertyPath: m_text
       value: "\u226B"
       objectReference: {fileID: 0}
+    - target: {fileID: 3006944055463791070, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_text
+      value: SKIP
+      objectReference: {fileID: 0}
     - target: {fileID: 3033943775745066664, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4103,21 +4107,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7231901736522808754, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Name
       value: SkipButton
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.b
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.g
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.r
-      value: 0.78431374
       objectReference: {fileID: 0}
     - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -4396,6 +4420,10 @@ PrefabInstance:
       propertyPath: m_text
       value: "\uFF1E\n"
       objectReference: {fileID: 0}
+    - target: {fileID: 3006944055463791070, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_text
+      value: AUTO
+      objectReference: {fileID: 0}
     - target: {fileID: 3033943775745066664, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4476,21 +4504,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7231901736522808754, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Name
       value: AutoButton
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.b
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.g
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.r
-      value: 0.78431374
       objectReference: {fileID: 0}
     - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -4553,6 +4601,10 @@ PrefabInstance:
       propertyPath: m_text
       value: "\xD7"
       objectReference: {fileID: 0}
+    - target: {fileID: 3006944055463791070, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_text
+      value: CLOSE
+      objectReference: {fileID: 0}
     - target: {fileID: 3033943775745066664, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4633,21 +4685,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7231901736522808754, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Name
       value: CloseButton
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.b
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.g
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.r
-      value: 0.78431374
       objectReference: {fileID: 0}
     - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -4710,6 +4782,10 @@ PrefabInstance:
       propertyPath: m_text
       value: "\u2261"
       objectReference: {fileID: 0}
+    - target: {fileID: 3006944055463791070, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_text
+      value: BACKLOG
+      objectReference: {fileID: 0}
     - target: {fileID: 3033943775745066664, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -4790,21 +4866,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7231901736522808754, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Name
       value: BackLogButton
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.b
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.g
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.r
-      value: 0.78431374
       objectReference: {fileID: 0}
     - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -5249,6 +5345,10 @@ PrefabInstance:
       propertyPath: m_text
       value: "\uFF23"
       objectReference: {fileID: 0}
+    - target: {fileID: 3006944055463791070, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_text
+      value: CONFIG
+      objectReference: {fileID: 0}
     - target: {fileID: 3033943775745066664, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -5329,21 +5429,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3463674769940835109, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3529015051281617391, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7231901736522808754, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_Name
       value: ConfigButton
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.b
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.g
-      value: 0.78431374
-      objectReference: {fileID: 0}
-    - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
-      propertyPath: m_Colors.m_HighlightedColor.r
-      value: 0.78431374
       objectReference: {fileID: 0}
     - target: {fileID: 7747032809768481655, guid: 9d206f6b09d461442ac3c5ec17731a27, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size

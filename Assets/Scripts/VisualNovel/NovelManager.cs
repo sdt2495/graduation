@@ -198,13 +198,13 @@ public class NovelManager : MonoBehaviour
     public void StartConversation(string csvName, System.Action onFinished)
     {
         // すでに会話中なら開始しない
-        if (isConversationActive)
+        if(isConversationActive)
             return;
 
         // CSVを読み込む
         csvReader.LoadCSV(csvName);
         // CSVが正常に読み込めなかった場合
-        if (csvReader.GetCount() <= 1)
+        if(csvReader.GetCount() <= 1)
         {
             Debug.LogError($"会話を開始できませんでした : {csvName}");
             return;
@@ -254,7 +254,7 @@ public class NovelManager : MonoBehaviour
     public void EndConversation()
     {
         // 会話中でなければ何もしない
-        if (!isConversationActive)
+        if(!isConversationActive)
             return;
 
         // フェードアウトコルーチン開始
@@ -285,7 +285,7 @@ public class NovelManager : MonoBehaviour
         UpdateNextMark();
 
         // 立ち絵を画面外へ退場
-        if (characterManager != null)
+        if(characterManager != null)
         {
             //立ち絵を退場させる
             yield return characterManager.ExitAllCharactersFast();
@@ -314,7 +314,7 @@ public class NovelManager : MonoBehaviour
     IEnumerator FadeInConversation()
     {
         // CanvasGroupが設定されていない場合は処理しない
-        if (conversationCanvasGroup == null)
+        if(conversationCanvasGroup == null)
             yield break;
 
         // 開始時は完全に透明
@@ -344,7 +344,7 @@ public class NovelManager : MonoBehaviour
     IEnumerator FadeOutConversation()
     {
         // CanvasGroupが設定されていない場合は処理しない
-        if (conversationCanvasGroup == null)
+        if(conversationCanvasGroup == null)
             yield break;
 
         // フェード開始時の透明度を取得
@@ -400,14 +400,14 @@ public class NovelManager : MonoBehaviour
         // メッセージウィンドウ透明度設定
         SetMessageWindowAlpha();
         // 設定変更イベント登録
-        if (TextSettingsManager.Instance != null)
+        if(TextSettingsManager.Instance != null)
         {
             TextSettingsManager.Instance.OnMessageWindowOpacityChanged += OnMessageWindowOpacityChanged;
         }
 
 
         // Input Actionsが設定されているか確認
-        if (inputActions == null)
+        if(inputActions == null)
         {
             Debug.LogError("Input Actionsが設定されていません。");
             return;
@@ -441,13 +441,13 @@ public class NovelManager : MonoBehaviour
 
         choiceManager.OnChoiceSelected -= OnChoiceSelected; // 選択肢を選んだ
 
-        if (TextSettingsManager.Instance != null)
+        if(TextSettingsManager.Instance != null)
         {
             TextSettingsManager.Instance.OnMessageWindowOpacityChanged -= OnMessageWindowOpacityChanged; // ウィンドウ不透明度
         }
 
         // ノベル用のAction Mapを無効化
-        if (novelActionMap != null)
+        if(novelActionMap != null)
             novelActionMap.Disable();
     }
     #endregion
@@ -465,7 +465,7 @@ public class NovelManager : MonoBehaviour
 
         string[] line = csvReader.GetLine(displayedLine);
         // 選択肢がある場合
-        if (!string.IsNullOrEmpty(line[COL_CHOICE1]) ||
+        if(!string.IsNullOrEmpty(line[COL_CHOICE1]) ||
             !string.IsNullOrEmpty(line[COL_CHOICE2]))
         {
             ShowChoices(line);
@@ -513,17 +513,17 @@ public class NovelManager : MonoBehaviour
         int nextLine = -1;
 
         // 優先順位1：選択された選択肢のジャンプ先ID
-        if (!string.IsNullOrEmpty(jumpID))
+        if(!string.IsNullOrEmpty(jumpID))
         {
             nextLine = FindLineByID(jumpID);
         }
 
         // 優先順位2：選択肢のジャンプ先がない場合、Jump列を確認
-        if (nextLine == -1 && choiceSourceLine >= 1)
+        if(nextLine == -1 && choiceSourceLine >= 1)
         {
             string[] sourceLine = csvReader.GetLine(choiceSourceLine);
 
-            if (sourceLine != null &&
+            if(sourceLine != null &&
                 sourceLine.Length > COL_JUMP &&
                 !string.IsNullOrEmpty(sourceLine[COL_JUMP]))
             {
@@ -532,7 +532,7 @@ public class NovelManager : MonoBehaviour
         }
 
         // 優先順位3：どちらにも有効なジャンプ先がなければ次の行へ
-        if (nextLine == -1)
+        if(nextLine == -1)
         {
             nextLine = choiceSourceLine + 1;
         }
@@ -553,11 +553,11 @@ public class NovelManager : MonoBehaviour
     void Update()
     {
         // 会話中でなければ何もしない
-        if (!isConversationActive)
+        if(!isConversationActive)
             return;
 
         // 設定画面が開いている間は処理を停止
-        if (ConfigSceneController.IsConfigOpen)
+        if(ConfigSceneController.IsConfigOpen)
             return;
 
         // 状態遷移
@@ -595,29 +595,29 @@ public class NovelManager : MonoBehaviour
     {
         // マウス左クリックでメッセージ送り
         // UIボタン上でのクリックは除外する
-        if (novelActionMap.FindAction("ClickAdvance").WasPressedThisFrame())
+        if(novelActionMap.FindAction("ClickAdvance").WasPressedThisFrame())
         {
-            if (!choiceManager.IsShowing && !IsPointerOverButton())
+            if(!choiceManager.IsShowing && !IsPointerOverButton())
             {
                 HandleAdvanceInput();
             }
         }
 
         // キーボード・コントローラーでメッセージ送り
-        if (!choiceManager.IsShowing &&
+        if(!choiceManager.IsShowing &&
             novelActionMap.FindAction("Advance").WasPressedThisFrame())
         {
             HandleAdvanceInput();
         }
 
         // オートモード切替
-        if (novelActionMap.FindAction("Auto").WasPressedThisFrame())
+        if(novelActionMap.FindAction("Auto").WasPressedThisFrame())
         {
             OnClickAutoButton();
         }
 
         // スキップモード
-        if (skipWhilePressed)
+        if(skipWhilePressed)
         {
             // キー入力は押している間だけ有効
             bool isSkipKeyPressed = novelActionMap.FindAction("Skip").IsPressed();
@@ -628,20 +628,20 @@ public class NovelManager : MonoBehaviour
         else
         {
             // キー入力も切替式
-            if (novelActionMap.FindAction("Skip").WasPressedThisFrame())
+            if(novelActionMap.FindAction("Skip").WasPressedThisFrame())
             {
                 OnClickSkipButton();
             }
         }
 
         // メッセージウィンドウ表示切替
-        if (novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
+        if(novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
         {
             OnClickMessageWindowButton();
         }
 
         // バックログ表示
-        if (novelActionMap.FindAction("BackLog").WasPressedThisFrame())
+        if(novelActionMap.FindAction("BackLog").WasPressedThisFrame())
         {
             OnClickBackLogButton();
         }
@@ -649,13 +649,13 @@ public class NovelManager : MonoBehaviour
         // マウスホイールによる操作
         float scroll = novelActionMap.FindAction("MouseScroll").ReadValue<float>();
 
-        if (!choiceManager.IsShowing)
+        if(!choiceManager.IsShowing)
         {
-            if (scroll < 0)
+            if(scroll < 0)
             {
                 HandleAdvanceInput();
             }
-            else if (scroll > 0)
+            else if(scroll > 0)
             {
                 OnClickBackLogButton();
             }
@@ -668,7 +668,7 @@ public class NovelManager : MonoBehaviour
     void HandleAdvanceInput()
     {
         // メッセージウィンドウが非表示なら表示する
-        if (!messageVisible)
+        if(!messageVisible)
         {
             SetMessageWindow(true);
             return;
@@ -684,23 +684,23 @@ public class NovelManager : MonoBehaviour
     void UpdateAutoMode()
     {
         // ウィンドウ非表示中はオート進行しない
-        if (!messageVisible)
+        if(!messageVisible)
             return;
         // 「オートでもスキップでもない」または「待機中でない」ならreturn
-        if ((!IsAutoMode && !IsSkipMode) || !autoWaiting)
+        if((!IsAutoMode && !IsSkipMode) || !autoWaiting)
             return;
 
         // Auto時のみボイス待ち
-        if (IsAutoMode && waitVoiceEnd)
+        if(IsAutoMode && waitVoiceEnd)
         {
-            if (voiceManager != null && voiceManager.IsPlayingVoice)
+            if(voiceManager != null && voiceManager.IsPlayingVoice)
             {
                 waitingVoice = true;
                 return;
             }
 
             // ボイス終了した瞬間
-            if (waitingVoice)
+            if(waitingVoice)
             {
                 waitingVoice = false;
                 autoTimer = 0f;
@@ -714,7 +714,7 @@ public class NovelManager : MonoBehaviour
         float waitTime = playMode == PlayMode.Skip ? skipWaitTime : TextSettingsManager.Instance.GetAutoSpeed();
 
         // 待機時間を超えたら
-        if (autoTimer >= waitTime)
+        if(autoTimer >= waitTime)
         {
             // 待機終了
             autoWaiting = false;
@@ -732,7 +732,7 @@ public class NovelManager : MonoBehaviour
     bool IsPointerOverButton()
     {
         // EventSystemが存在しない場合
-        if (EventSystem.current == null)
+        if(EventSystem.current == null)
             return false;
 
         // マウス位置を取得
@@ -754,7 +754,7 @@ public class NovelManager : MonoBehaviour
             Button button = result.gameObject.GetComponentInParent<Button>();
 
             // Buttonが見つかった
-            if (button != null)
+            if(button != null)
             {
                 return true;
             }
@@ -774,24 +774,24 @@ public class NovelManager : MonoBehaviour
     void AdvanceMessage()
     {
         // 演出処理中なら進めない
-        if (isDisplayingLine)
+        if(isDisplayingLine)
             return;
         // 選択肢表示中は通常のメッセージ送りをしない
-        if (choiceManager != null && choiceManager.IsShowing)
+        if(choiceManager != null && choiceManager.IsShowing)
             return;
 
         //「次へ」アイコン
         UpdateNextMark();
 
         // 文字送り中なら全文表示
-        if (textTyper.IsTyping)
+        if(textTyper.IsTyping)
         {
             textTyper.Skip();
             return;
         }
 
         // CSVの最後まで読んだら終了
-        if (currentLine >= csvReader.GetCount())
+        if(currentLine >= csvReader.GetCount())
         {
             Debug.Log("CSVの最後まで読みました。");
 
@@ -813,14 +813,14 @@ public class NovelManager : MonoBehaviour
     /// </summary>
     private int FindLineByID(string id)
     {
-        if (string.IsNullOrEmpty(id))
+        if(string.IsNullOrEmpty(id))
             return -1;
 
         for (int i = 1; i < csvReader.GetCount(); i++)
         {
             string[] line = csvReader.GetLine(i);
 
-            if (line[COL_ID] == id)
+            if(line[COL_ID] == id)
             {
                 return i;
             }
@@ -843,7 +843,7 @@ public class NovelManager : MonoBehaviour
         string[] line = csvReader.GetLine(currentLine);
 
         // メッセージウィンドウ画像を変更
-        if (!string.IsNullOrEmpty(line[COL_MESSAGE_WINDOW]))
+        if(!string.IsNullOrEmpty(line[COL_MESSAGE_WINDOW]))
         {
             SetMessageWindowImage(line[COL_MESSAGE_WINDOW]);
         }
@@ -853,7 +853,7 @@ public class NovelManager : MonoBehaviour
 
 
         // BG表示の方法を取得 (誤字ならInstance表示)
-        if (!System.Enum.TryParse(line[COL_BG_EFFECT], true, out TransitionType bgTransition))
+        if(!System.Enum.TryParse(line[COL_BG_EFFECT], true, out TransitionType bgTransition))
         {
             bgTransition = TransitionType.Instant;
         }
@@ -861,7 +861,7 @@ public class NovelManager : MonoBehaviour
         CheckInstantTransition(line[COL_BG_TIME], ref bgTransition);
 
         // CG表示の方法を取得 (誤字ならInstance表示)
-        if (!System.Enum.TryParse(line[COL_CG_EFFECT], true, out TransitionType cgTransition))
+        if(!System.Enum.TryParse(line[COL_CG_EFFECT], true, out TransitionType cgTransition))
         {
             cgTransition = TransitionType.Instant;
         }
@@ -870,7 +870,7 @@ public class NovelManager : MonoBehaviour
 
 
         // 画面エフェクト表示の方法を取得 (誤字ならInstance表示)
-        if (!System.Enum.TryParse(line[COL_SCREEN_EFFECT], true, out TransitionType screenTransition))
+        if(!System.Enum.TryParse(line[COL_SCREEN_EFFECT], true, out TransitionType screenTransition))
         {
             screenTransition = TransitionType.Instant;
         }
@@ -884,14 +884,14 @@ public class NovelManager : MonoBehaviour
             (!string.IsNullOrEmpty(line[COL_CG]) && cgTransition != TransitionType.Instant) ||
             (!string.IsNullOrEmpty(line[COL_SCREEN]) && screenTransition != TransitionType.Instant);
         // 演出中はメッセージUIを非表示
-        if (hasEffect)
+        if(hasEffect)
         {
             messageUI.SetActive(false);
         }
 
 
         // ボイス再生 (スキップモード中は音声を再生しない)
-        if (!IsSkipMode)
+        if(!IsSkipMode)
         {
             voiceManager?.PlayVoice(line[COL_VOICE]);
         }
@@ -906,7 +906,7 @@ public class NovelManager : MonoBehaviour
         // BG演出時間を取得 (スキップ中でも、もともとInstantならInstantのまま)
         float? bgTime = GetTransitionTime(line[COL_BG_TIME], bgTransition);
         // BG表示 (演出が終わるまで待つ)
-        if (!string.IsNullOrEmpty(line[COL_BG]))
+        if(!string.IsNullOrEmpty(line[COL_BG]))
         {
             // 背景変更開始前は、現在の立ち絵をそのまま表示しておく。
             // 新しい背景が前面に出てくることで、背景変更中に立ち絵が背景の下へ隠れていく。
@@ -914,7 +914,7 @@ public class NovelManager : MonoBehaviour
         }
 
         // 立ち絵表示
-        if (characterManager != null)
+        if(characterManager != null)
         {
             // 左・右の立ち絵とActiveを渡す
             yield return characterManager.UpdateCharacters(line[COL_LEFT], line[COL_RIGHT], line[COL_ACTIVE]);
@@ -926,17 +926,17 @@ public class NovelManager : MonoBehaviour
         // CG演出時間を取得 (スキップ中でも、もともとInstantならInstantのまま)
         float? cgTime = GetTransitionTime(line[COL_CG_TIME], cgTransition);
         // CG表示
-        if (line[COL_CG] == "NONE")
+        if(line[COL_CG] == "NONE")
         {
-            if (cgManager != null)
+            if(cgManager != null)
             {
                 // CG非表示
                 yield return cgManager.HideCG(cgTransition, cgTime);
             }
         }
-        else if (!string.IsNullOrEmpty(line[COL_CG]))
+        else if(!string.IsNullOrEmpty(line[COL_CG]))
         {
-            if (cgManager != null)
+            if(cgManager != null)
             {
                 // CG表示
                 yield return cgManager.ShowCG(line[COL_CG], cgTransition, cgTime);
@@ -950,7 +950,7 @@ public class NovelManager : MonoBehaviour
         {
             case "BLACK":
                 // 暗転
-                if (screenEffectManager != null)
+                if(screenEffectManager != null)
                 {
                     yield return screenEffectManager.Show(Color.black, screenTransition, screenTime);
                 }
@@ -958,7 +958,7 @@ public class NovelManager : MonoBehaviour
 
             case "WHITE":
                 // ホワイトアウト
-                if (screenEffectManager != null)
+                if(screenEffectManager != null)
                 {
                     yield return screenEffectManager.Show(Color.white, screenTransition, screenTime);
                 }
@@ -966,7 +966,7 @@ public class NovelManager : MonoBehaviour
 
             case "NONE":
                 // 暗転解除
-                if (screenEffectManager != null)
+                if(screenEffectManager != null)
                 {
                     yield return screenEffectManager.Hide(screenTransition, screenTime);
                 }
@@ -974,10 +974,10 @@ public class NovelManager : MonoBehaviour
         }
 
         // 演出後に待機 (待機時間の指定があれば待機)
-        if (!string.IsNullOrEmpty(line[COL_WAIT]))
+        if(!string.IsNullOrEmpty(line[COL_WAIT]))
         {
             float waitTime = float.Parse(line[COL_WAIT]);
-            if (IsSkipMode)
+            if(IsSkipMode)
             {
                 waitTime = SKIP_TRANSITION_TIME;
             }
@@ -987,7 +987,7 @@ public class NovelManager : MonoBehaviour
 
 
         // 演出終了後、演出前の状態に戻す
-        if (hasEffect && messageWasVisible)
+        if(hasEffect && messageWasVisible)
         {
             messageUI.SetActive(true);
         }
@@ -998,7 +998,7 @@ public class NovelManager : MonoBehaviour
         // 現在の行にセリフがあるか確認
         bool hasMessage = !string.IsNullOrEmpty(line[COL_MESSAGE]);
         // セリフがある場合
-        if (hasMessage)
+        if(hasMessage)
         {
             // 発言者を表示
             ShowSpeaker(line[COL_SPEAKER]);
@@ -1007,10 +1007,10 @@ public class NovelManager : MonoBehaviour
             string message = line[COL_MESSAGE];
 
             // useQuotationがtrueなら、従来通り「 」や空白を追加
-            if (useQuotation)
+            if(useQuotation)
             {
                 // 発言者がいる場合は「 」を付ける
-                if (!string.IsNullOrEmpty(line[COL_SPEAKER]))
+                if(!string.IsNullOrEmpty(line[COL_SPEAKER]))
                 {
                     //「セリフ」
                     message = "「" + message + "」";
@@ -1036,7 +1036,7 @@ public class NovelManager : MonoBehaviour
             !string.IsNullOrEmpty(line[COL_CHOICE2]);
 
         // 選択肢がある場合
-        if (hasChoice)
+        if(hasChoice)
         {
             // 選択肢を表示した元の行を記録
             choiceSourceLine = currentLine;
@@ -1049,11 +1049,11 @@ public class NovelManager : MonoBehaviour
         else
         {
             // 選択肢がない場合はJump列を確認
-            if (!string.IsNullOrEmpty(line[COL_JUMP]))
+            if(!string.IsNullOrEmpty(line[COL_JUMP]))
             {
                 int jumpLine = FindLineByID(line[COL_JUMP]);
 
-                if (jumpLine != -1)
+                if(jumpLine != -1)
                 {
                     currentLine = jumpLine;
                 }
@@ -1072,7 +1072,7 @@ public class NovelManager : MonoBehaviour
             isDisplayingLine = false;
 
             // セリフも選択肢もない行なら自動的に次の行へ
-            if (!hasMessage)
+            if(!hasMessage)
             {
                 AdvanceMessage();
             }
@@ -1088,19 +1088,19 @@ public class NovelManager : MonoBehaviour
     /// </summary>
     IEnumerator ShowCutInFromCSV(string[] line)
     {
-        if (cutInManager == null)
+        if(cutInManager == null)
             yield break;
 
         // カットイン画像名を取得
         string imageName = line[COL_CUTIN_IMAGE];
 
         // HIDEなら退場処理
-        if (imageName == "HIDE")
+        if(imageName == "HIDE")
         {
             // 登場用の列を退場設定として読み込む
 
             // 退場スライド方向
-            if (!System.Enum.TryParse(line[COL_CUTIN_IN_SLIDE], true, out NovelCutInManager.SlideDirection outDirection))
+            if(!System.Enum.TryParse(line[COL_CUTIN_IN_SLIDE], true, out NovelCutInManager.SlideDirection outDirection))
             {
                 outDirection = NovelCutInManager.SlideDirection.NONE;
             }
@@ -1112,7 +1112,7 @@ public class NovelManager : MonoBehaviour
             // カットイン退場
             cutInManager.HideCutIn(outDirection, useFadeOut, outTime);
 
-            if (outTime > 0f)
+            if(outTime > 0f)
             {
                 yield return new WaitForSeconds(outTime);
             }
@@ -1120,11 +1120,11 @@ public class NovelManager : MonoBehaviour
         }
 
         // 画像名が空欄なら何もしない
-        if (string.IsNullOrEmpty(imageName))
+        if(string.IsNullOrEmpty(imageName))
             yield break;
 
         // 登場スライド方向
-        if (!System.Enum.TryParse(line[COL_CUTIN_IN_SLIDE], true, out NovelCutInManager.SlideDirection inDirection))
+        if(!System.Enum.TryParse(line[COL_CUTIN_IN_SLIDE], true, out NovelCutInManager.SlideDirection inDirection))
         {
             inDirection = NovelCutInManager.SlideDirection.NONE;
         }
@@ -1137,7 +1137,7 @@ public class NovelManager : MonoBehaviour
         cutInManager.ShowCutIn(imageName, inDirection, useFadeIn, inTime);
 
         // アニメーション終了まで待機
-        if (inTime > 0f)
+        if(inTime > 0f)
         {
             yield return new WaitForSeconds(inTime);
         }
@@ -1154,13 +1154,13 @@ public class NovelManager : MonoBehaviour
     float? GetTransitionTime(string timeValue, TransitionType transition)
     {
         // もともとInstantなら、スキップ中でもそのまま
-        if (transition == TransitionType.Instant)
+        if(transition == TransitionType.Instant)
         {
             return ParseTransitionTime(timeValue);
         }
 
         // スキップモード中
-        if (IsSkipMode)
+        if(IsSkipMode)
         {
             // 完全なInstantにはせず「演出があった」と分かる程度の短い時間にする
             return SKIP_TRANSITION_TIME;
@@ -1176,13 +1176,13 @@ public class NovelManager : MonoBehaviour
     float? ParseTransitionTime(string value)
     {
         // 空欄ならデフォルト値を使用
-        if (string.IsNullOrEmpty(value))
+        if(string.IsNullOrEmpty(value))
             return null;
         // 数値に変換できた場合
-        if (float.TryParse(value, out float time))
+        if(float.TryParse(value, out float time))
         {
             // 0秒未満は不正なのでデフォルト値を使用
-            if (time >= 0f)
+            if(time >= 0f)
             {
                 return time;
             }
@@ -1199,14 +1199,14 @@ public class NovelManager : MonoBehaviour
     void CheckInstantTransition(string timeValue, ref TransitionType transition)
     {
         // 時間が空欄なら何もしない
-        if (string.IsNullOrEmpty(timeValue))
+        if(string.IsNullOrEmpty(timeValue))
             return;
         // 数値に変換できないなら何もしない
-        if (!float.TryParse(timeValue, out float time))
+        if(!float.TryParse(timeValue, out float time))
             return;
 
         // 0秒なら即時表示
-        if (time == 0f)
+        if(time == 0f)
         {
             transition = TransitionType.Instant;
         }
@@ -1222,7 +1222,7 @@ public class NovelManager : MonoBehaviour
     void ShowSpeaker(string speaker)
     {
         // 名前が空欄なら地の文
-        if (string.IsNullOrEmpty(speaker))
+        if(string.IsNullOrEmpty(speaker))
         {
             nameText.gameObject.SetActive(false);    // 名前欄を非表示
         }
@@ -1239,7 +1239,7 @@ public class NovelManager : MonoBehaviour
     void ShowMessage(string message)
     {
         // スキップモード
-        if (IsSkipMode)
+        if(IsSkipMode)
         {
             // セリフを一気に表示
             textTyper.ShowInstant(message);  // csvの3列目を読んでる
@@ -1263,11 +1263,11 @@ public class NovelManager : MonoBehaviour
     void SetAutoMode(bool enable)
     {
         // すでに同じ状態なら何もしない
-        if (IsAutoMode == enable)
+        if(IsAutoMode == enable)
             return;
 
         // AutoをONにする場合はNormal状態でしかONにできない
-        if (enable && playMode != PlayMode.Normal)
+        if(enable && playMode != PlayMode.Normal)
             return;
 
         // モード変更
@@ -1283,7 +1283,7 @@ public class NovelManager : MonoBehaviour
         systemSEManager?.PlayAutoSE(enable);
 
         // オートON時かつ、すでに文字送り終了
-        if (enable && !textTyper.IsTyping)
+        if(enable && !textTyper.IsTyping)
         {
             BeginNextLineWait();
         }
@@ -1295,11 +1295,11 @@ public class NovelManager : MonoBehaviour
     void SetSkipMode(bool enable)
     {
         // すでに同じ状態なら何もしない
-        if (IsSkipMode == enable)
+        if(IsSkipMode == enable)
             return;
 
         // SkipをONにする場合はNormal状態でしかONにできない
-        if (enable && playMode != PlayMode.Normal)
+        if(enable && playMode != PlayMode.Normal)
             return;
 
         // モード変更
@@ -1317,7 +1317,7 @@ public class NovelManager : MonoBehaviour
         // Skip切替SE
         systemSEManager?.PlaySkipSE(enable);
 
-        if (enable)
+        if(enable)
         {
             // 現在再生中のボイスを停止
             voiceManager?.StopVoice();
@@ -1326,7 +1326,7 @@ public class NovelManager : MonoBehaviour
             characterManager?.SetSkipMode(true);
 
             // 文字送り中なら全文表示
-            if (textTyper.IsTyping)
+            if(textTyper.IsTyping)
             {
                 textTyper.Skip();
             }
@@ -1363,7 +1363,7 @@ public class NovelManager : MonoBehaviour
     void BeginNextLineWait()
     {
         // オートモード・スキップモードOFFなら何もしない
-        if (playMode == PlayMode.Normal)
+        if(playMode == PlayMode.Normal)
             return;
 
         // タイマー開始
@@ -1398,13 +1398,13 @@ public class NovelManager : MonoBehaviour
     void HandleMessageInput()
     {
         // ウィンドウ非表示中
-        if (!messageVisible)
+        if(!messageVisible)
         {
             // ウィンドウ表示
             SetMessageWindow(true);
         }
         // 文字送り中
-        else if (textTyper.IsTyping)
+        else if(textTyper.IsTyping)
         {
             // 全文表示
             textTyper.Skip(false);
@@ -1426,7 +1426,7 @@ public class NovelManager : MonoBehaviour
         messageVisible = enable;
 
         // ウィンドウ非表示
-        if (messageUI != null)
+        if(messageUI != null)
         {
             messageUI.SetActive(enable);
         }
@@ -1435,9 +1435,9 @@ public class NovelManager : MonoBehaviour
         UpdateNextMark();
 
         // SE再生
-        if (systemSEManager != null)
+        if(systemSEManager != null)
         {
-            if (enable)
+            if(enable)
             {
                 systemSEManager.PlayMessageShowSE();
             }
@@ -1448,7 +1448,7 @@ public class NovelManager : MonoBehaviour
         }
 
         // 表示した時はオート待機をリセット
-        if (enable)
+        if(enable)
         {
             autoTimer = 0f;
         }
@@ -1461,7 +1461,7 @@ public class NovelManager : MonoBehaviour
     void SetMessageWindowAlpha()
     {
         // 設定から不透明度を取得
-        if (TextSettingsManager.Instance != null)
+        if(TextSettingsManager.Instance != null)
         {
             messageWindowAlpha = TextSettingsManager.Instance.GetMessageWindowOpacity();
         }
@@ -1480,7 +1480,7 @@ public class NovelManager : MonoBehaviour
     /// </summary>
     void SetImageAlpha(Image image)
     {
-        if (image == null)
+        if(image == null)
             return;
 
         Color color = image.color;
@@ -1508,11 +1508,11 @@ public class NovelManager : MonoBehaviour
     void SetMessageWindowImage(string imageName)
     {
         // Imageが設定されていない場合
-        if (messageWindowImage == null)
+        if(messageWindowImage == null)
             return;
 
         // 画像名が空欄、またはDEFAULTならデフォルト画像にする
-        if (string.IsNullOrEmpty(imageName) || imageName == "DEFAULT")
+        if(string.IsNullOrEmpty(imageName) || imageName == "DEFAULT")
         {
             imageName = DEFAULT_MESSAGE_WINDOW;
         }
@@ -1520,7 +1520,7 @@ public class NovelManager : MonoBehaviour
         Sprite sprite = Resources.Load<Sprite>(MESSAGE_WINDOW_PATH + imageName);
 
         // 画像が見つからなかった場合
-        if (sprite == null)
+        if(sprite == null)
         {
             Debug.LogWarning("メッセージウィンドウ画像が見つかりません: " + imageName);
             return;
@@ -1538,7 +1538,7 @@ public class NovelManager : MonoBehaviour
     /// </summary>
     void UpdateNextMark()
     {
-        if (nextMark == null)
+        if(nextMark == null)
             return;
 
         // 表示する条件 (全てtrueなら表示)
@@ -1598,7 +1598,7 @@ public class NovelManager : MonoBehaviour
     void UpdateBackLogInput()
     {
         // メッセージウィンドウ切替キー・ボタンでバックログを閉じる
-        if (novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
+        if(novelActionMap.FindAction("ToggleMessage").WasPressedThisFrame())
         {
             CloseBackLog();
         }
@@ -1656,7 +1656,7 @@ public class NovelManager : MonoBehaviour
     public void OnClickBackLogButton()
     {
         // Auto・Skip中は開けない
-        if (playMode != PlayMode.Normal)
+        if(playMode != PlayMode.Normal)
             return;
 
         OpenBackLog();
@@ -1677,7 +1677,7 @@ public class NovelManager : MonoBehaviour
     public void OnClickConfigButton()
     {
         // Auto・Skip中は開けない
-        if (playMode != PlayMode.Normal)
+        if(playMode != PlayMode.Normal)
             return;
 
         ConfigSceneController.OpenFromGame();

@@ -117,6 +117,31 @@ public class ConfigManager : MonoBehaviour
     #endregion
 
 
+    #region 初期設定に戻す
+
+    /// <summary>
+    /// 初期設定に戻すボタンを押したときの処理
+    /// </summary>
+    public void OnClickResetDefaultButton()
+    {
+        // AudioSetting
+        masterSlider.value = GameDefaultSettings.MasterVolume;       // マスター音量
+        bgmSlider.value = GameDefaultSettings.BGMVolume;             // BGM音量
+        systemSESlider.value = GameDefaultSettings.SystemSEVolume;   // システムSE音量
+        voiceSlider.value = GameDefaultSettings.VoiceVolume;         // ボイス音量
+        seSlider.value = GameDefaultSettings.SEVolume;               // SE音量
+
+        // TextSetting
+        textSpeedSlider.value = GameDefaultSettings.TextSpeed;       // テキスト表示速度
+        autoSpeedSlider.value = GameDefaultSettings.AutoSpeed;       // オート待機時間
+        pauseAtPunctuationToggle.isOn = GameDefaultSettings.PauseAtPunctuation; // 句読点待機
+
+        // MessageWindowSetting
+        messageWindowOpacitySlider.value = GameDefaultSettings.MessageWindowOpacity; // ウィンドウ不透明度
+    }
+    #endregion
+
+
     #region 設定画面を閉じる
 
     /// <summary>

@@ -207,7 +207,11 @@ public class StatusTrade : MonoBehaviour
                 : currentOption.sellPrice;
 
             float maxValue = currentOption.maxValue;
-
+            ShowMessage(
+    statusName + (isBuy
+        ? " の購入を選択しました。"
+        : " の売却を選択しました。")
+);
             selectionUI.SelectLive(
                 button,
                 ToRadarName(statusName),
@@ -477,27 +481,20 @@ public class StatusTrade : MonoBehaviour
 
         value = Mathf.Clamp(value, 0f, option.maxValue);
 
+        // PlayerStatsを更新
         if (PlayerStats.Instance != null)
-            PlayerStats.Instance.SetStat(key, value);
-
-        float hp = statusRadar.HP;
-        float atk = statusRadar.ATK;
-        float def = statusRadar.DEF;
-        float cri = statusRadar.CRI;
-        float tec = statusRadar.TEC;
-        float san = statusRadar.Other;
-
-        switch (key)
         {
-            case "HP": hp = value; break;
-            case "ATK": atk = value; break;
-            case "DEF": def = value; break;
-            case "CRI": cri = value; break;
-            case "TEC": tec = value; break;
-            case "SAN": san = value; break;
+            PlayerStats.Instance.SetStat(key, value);
         }
 
-        statusRadar.SetStatus(hp, atk, def, cri, tec, san);
+        // PlayerStatsの最新値をレーダーに反映
+        RefreshRadarFromPlayerStats();
+
+        // 更新結果を確認
+        Debug.Log(
+            key + " 更新後: " +
+            PlayerStats.Instance.GetStat(key)
+        );
     }
 
     public void RefreshRadarFromPlayerStats()

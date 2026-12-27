@@ -76,6 +76,7 @@ public class SubStatusTrade : MonoBehaviour
                     }
 
                     SubStatus current = statuses[index];
+                    ShowMessage(current.statusName + " の購入を選択しました。");
 
                     selectionUI.SelectLive(
     current.buyButton,
@@ -103,6 +104,7 @@ public class SubStatusTrade : MonoBehaviour
                     }
 
                     SubStatus current = statuses[index];
+                    ShowMessage(current.statusName + " の売却を選択しました。");
 
                     selectionUI.SelectLive(
      current.sellButton,

@@ -500,7 +500,7 @@ public class StatusTrade : MonoBehaviour
         statusRadar.SetStatus(hp, atk, def, cri, tec, san);
     }
 
-    private void RefreshRadarFromPlayerStats()
+    public void RefreshRadarFromPlayerStats()
     {
         if (statusRadar == null || PlayerStats.Instance == null)
             return;

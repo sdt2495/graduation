@@ -14,7 +14,8 @@ public class PageSwitcher : MonoBehaviour
     [Header("サブページへ切り替えるボタン")]
     public Button[] subStatusButtons;
 
-    [Header("サブステータス管理")]
+    [Header("ステータス管理")]
+    public StatusTrade statusTrade;
     public SubStatusTrade subStatusTrade;
 
     private void Start()
@@ -23,18 +24,15 @@ public class PageSwitcher : MonoBehaviour
         RegisterButtons(subStatusButtons, false);
 
         ShowPage1();
-        RefreshSubStatusLabels();
     }
 
     private void RegisterButtons(Button[] buttons, bool isMain)
     {
-        if (buttons == null)
-            return;
+        if (buttons == null) return;
 
         foreach (Button button in buttons)
         {
-            if (button == null)
-                continue;
+            if (button == null) continue;
 
             StatusButtonHover hover =
                 button.GetComponent<StatusButtonHover>();
@@ -53,6 +51,10 @@ public class PageSwitcher : MonoBehaviour
 
         if (page2 != null)
             page2.SetActive(false);
+
+        // メインステータスのレーダーを更新
+        if (statusTrade != null)
+            statusTrade.RefreshRadarFromPlayerStats();
     }
 
     public void ShowPage2()
@@ -63,7 +65,9 @@ public class PageSwitcher : MonoBehaviour
         if (page2 != null)
             page2.SetActive(true);
 
-        RefreshSubStatusLabels();
+        // サブステータスの表示とレーダーを更新
+        if (subStatusTrade != null)
+            subStatusTrade.RefreshSubStatusButtonLabels();
     }
 
     public void SwitchPage(bool isMain)
@@ -74,13 +78,10 @@ public class PageSwitcher : MonoBehaviour
             ShowPage2();
     }
 
-    // 選択されたボタンがどのページに属するか判定する
     public bool SwitchToPageContaining(Button button)
     {
-        if (button == null)
-            return false;
+        if (button == null) return false;
 
-        // まず、登録済みのボタン配列を確認する
         if (ContainsButton(mainStatusButtons, button))
         {
             ShowPage1();
@@ -93,7 +94,6 @@ public class PageSwitcher : MonoBehaviour
             return true;
         }
 
-        // 配列にない場合は親オブジェクトから判定する
         if (page1 != null &&
             (button.transform == page1.transform ||
              button.transform.IsChildOf(page1.transform)))
@@ -110,17 +110,13 @@ public class PageSwitcher : MonoBehaviour
             return true;
         }
 
-        Debug.LogWarning(
-            "ボタン「" + button.name +
-            "」が Page1 / Page2 のどちらにも判定されません。");
-
+        Debug.LogWarning("ページを判定できないボタン：" + button.name);
         return false;
     }
 
     private bool ContainsButton(Button[] buttons, Button target)
     {
-        if (buttons == null)
-            return false;
+        if (buttons == null) return false;
 
         foreach (Button button in buttons)
         {
@@ -129,15 +125,6 @@ public class PageSwitcher : MonoBehaviour
         }
 
         return false;
-    }
-
-    private void RefreshSubStatusLabels()
-    {
-        if (subStatusTrade == null)
-            subStatusTrade = FindFirstObjectByType<SubStatusTrade>();
-
-        if (subStatusTrade != null)
-            subStatusTrade.RefreshSubStatusButtonLabels();
     }
 }
 

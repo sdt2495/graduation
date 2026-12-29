@@ -17,6 +17,9 @@ public class ShopActionTransition : MonoBehaviour
     [Header("既存のページ切り替え")]
     public PageSwitcher pageSwitcher;
 
+    [Header("おすすめ調整画面")]
+    public GameObject recommendedPanel;
+
     [Header("表示するショップページ")]
     public int targetPage = 1;
 
@@ -36,6 +39,8 @@ public class ShopActionTransition : MonoBehaviour
 
     public void SelectAction(int index)
     {
+        Debug.Log("アクションボタンが押されました。番号：" + index);
+
         if (isPlaying || hasPlayed)
             return;
 
@@ -60,8 +65,15 @@ public class ShopActionTransition : MonoBehaviour
                 Debug.LogError(
                     "ActionCard または EndPoint の " + i +
                     " 番目が設定されていません。");
+
                 yield break;
             }
+        }
+
+        if (recommendedPanel == null)
+        {
+            Debug.LogError("RecommendedPanel が設定されていません。");
+            yield break;
         }
 
         isPlaying = true;
@@ -92,13 +104,18 @@ public class ShopActionTransition : MonoBehaviour
             for (int i = 0; i < 3; i++)
             {
                 actionCards[i].position =
-                    Vector3.Lerp(startPositions[i],
-                                 endPositions[i], easedT);
+                    Vector3.Lerp(
+                        startPositions[i],
+                        endPositions[i],
+                        easedT
+                    );
 
                 actionCards[i].localScale =
-                    Vector3.Lerp(startScales[i],
-                                 startScales[i] * smallScale,
-                                 easedT);
+                    Vector3.Lerp(
+                        startScales[i],
+                        startScales[i] * smallScale,
+                        easedT
+                    );
             }
 
             yield return null;
@@ -111,21 +128,16 @@ public class ShopActionTransition : MonoBehaviour
                 startScales[i] * smallScale;
         }
 
-        // 最初の画面の背景やタイトルだけ消す
-        if (introPanel != null)
-            introPanel.SetActive(false);
+        // Page1とPage2は閉じておく
+        if (pageSwitcher.page1 != null)
+            pageSwitcher.page1.SetActive(false);
 
-        // ショップページを表示
-        if (targetPage == 2)
-            pageSwitcher.ShowPage2();
-        else
-            pageSwitcher.ShowPage1();
+        if (pageSwitcher.page2 != null)
+            pageSwitcher.page2.SetActive(false);
 
-        // Page1を左側からスライドイン
-        if (targetPage != 2 && page1 != null)
-        {
-            yield return StartCoroutine(SlidePage1());
-        }
+        // おすすめ調整画面を表示
+        // IntroPanelは消さない
+        recommendedPanel.SetActive(true);
 
         // 選んだアクション番号を記録
         PlayerPrefs.SetInt("SelectedShopAction", selectedIndex);
@@ -137,10 +149,11 @@ public class ShopActionTransition : MonoBehaviour
 
     private IEnumerator SlidePage1()
     {
-        // 本来の表示位置を保存
+        if (page1 == null)
+            yield break;
+
         Vector2 targetPosition = page1.anchoredPosition;
 
-        // 画面左側へ移動
         Vector2 startPosition =
             targetPosition + Vector2.left * slideOffset;
 
@@ -156,7 +169,6 @@ public class ShopActionTransition : MonoBehaviour
                 ? Mathf.Clamp01(elapsed / pageSlideDuration)
                 : 1f;
 
-            // 滑らかに停止する動き
             float easedT = t * t * (3f - 2f * t);
 
             page1.anchoredPosition =
@@ -168,5 +180,6 @@ public class ShopActionTransition : MonoBehaviour
         page1.anchoredPosition = targetPosition;
     }
 }
+
 
 
